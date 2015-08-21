@@ -14,6 +14,7 @@
         <module>blight-shared</module>
         <module>blight-node</module>
         <module>blight-master</module>
+        <module>blight-integration-test</module>
     </modules>
 
     <properties>
@@ -24,6 +25,11 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>com.pi4j</groupId>
+                <artifactId>pi4j-device</artifactId>
+                <version>1.0</version>
+            </dependency>
             <dependency>
                 <groupId>junit</groupId>
                 <artifactId>junit</artifactId>

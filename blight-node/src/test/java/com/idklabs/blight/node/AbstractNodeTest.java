@@ -1,43 +1,42 @@
 package com.idklabs.blight.node;
 
-import com.idklabs.blight.node.gyro.device.BarometerDevice;
-import com.idklabs.blight.node.gyro.device.axis.AccelerometerDevice;
-import com.idklabs.blight.node.gyro.device.axis.GyroDevice;
-import com.idklabs.blight.node.gyro.device.axis.MagnetometerDevice;
-import com.pi4j.device.Device;
-import com.pi4j.io.i2c.I2CBus;
-import com.pi4j.io.i2c.I2CDevice;
+import static org.mockito.Matchers.any;
+import static org.mockito.Matchers.anyInt;
+import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.spy;
+
+import java.io.IOException;
+
 import org.junit.Before;
 import org.junit.runner.RunWith;
-import org.mockito.Matchers;
 import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
 
+import com.idklabs.blight.node.gyro.device.BarometerDevice;
+import com.idklabs.blight.node.gyro.device.axis.AccelerometerDevice;
+import com.idklabs.blight.node.gyro.device.axis.GyroDevice;
+import com.idklabs.blight.node.gyro.device.axis.MagnetometerDevice;
+import com.pi4j.io.i2c.I2CBus;
+import com.pi4j.io.i2c.I2CDevice;
 import com.pi4j.jni.I2C;
 import com.pi4j.util.NativeLibraryLoader;
 import com.pi4j.wiringpi.Gpio;
 import com.pi4j.wiringpi.SoftPwm;
-
-import java.io.IOException;
-
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.anyByte;
-import static org.mockito.Matchers.anyInt;
-import static org.mockito.Mockito.*;
 
 /**
  * Created by nick.caballero on 8/20/15.
  */
 @RunWith(PowerMockRunner.class)
 @PrepareForTest({NativeLibraryLoader.class, SoftPwm.class, Gpio.class, I2C.class})
-public abstract class AbstractTest {
+public abstract class AbstractNodeTest {
 
     protected Node node;
     protected BarometerDevice barometerDevice;
     protected MagnetometerDevice magnetometerDevice;
     protected GyroDevice gyroDevice;
     protected AccelerometerDevice accelerometerDevice;
+    protected LedController ledController;
 
     @Before
     public void setUp() throws Exception {
@@ -58,20 +57,29 @@ public abstract class AbstractTest {
         doReturn(gyroDevice).when(nodeFactory).getGyroDevice();
         doReturn(magnetometerDevice).when(nodeFactory).getMagnetometerDevice();
 
+        ledController = getLedController();
+        doReturn(ledController).when(nodeFactory).getLedController();
+
         node = nodeFactory.getNode();
+    }
+
+    protected LedController getLedController() {
+        return spy(new LedController(NodeRunner.DEFAULT_LED_PINS, 100));
     }
 
     private I2CBus mockI2CBus() throws IOException {
         I2CBus bus = mock(I2CBus.class);
-        when(bus.getDevice(anyInt())).thenAnswer(invocation -> {
-            I2CDevice device = mock(I2CDevice.class);
-            int defaultValue = 100;
-            doReturn(defaultValue).when(device).read();
-            doReturn(defaultValue).when(device).read(anyInt());
-            doReturn(defaultValue).when(device).read(any(byte[].class), anyInt(), anyInt());
-            doReturn(defaultValue).when(device).read(anyInt(), any(byte[].class), anyInt(), anyInt());
-            return device;
-        });
+        when(bus.getDevice(anyInt())).thenAnswer(invocation -> mockDevice());
         return bus;
+    }
+
+    private I2CDevice mockDevice() throws IOException {
+        I2CDevice device = mock(I2CDevice.class);
+        int defaultValue = 100;
+        doReturn(defaultValue).when(device).read();
+        doReturn(defaultValue).when(device).read(anyInt());
+        doReturn(defaultValue).when(device).read(any(byte[].class), anyInt(), anyInt());
+        doReturn(defaultValue).when(device).read(anyInt(), any(byte[].class), anyInt(), anyInt());
+        return device;
     }
 }

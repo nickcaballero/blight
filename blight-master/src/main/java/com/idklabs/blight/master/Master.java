@@ -45,4 +45,8 @@ public class Master {
     public Node asNode(Client client) {
         return new Node(client);
     }
+
+    public Server getServer() {
+        return server;
+    }
 }

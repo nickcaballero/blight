@@ -10,7 +10,7 @@ import com.idklabs.blight.shared.DefaultConfiguration;
 /**
  * Created by nick.caballero on 8/20/15.
  */
-public class NodeRunnerTest extends AbstractTest {
+public class NodeRunnerTest extends AbstractNodeTest {
 
     @Test
     public void testMain() throws Exception {
@@ -22,10 +22,6 @@ public class NodeRunnerTest extends AbstractTest {
                         new ClientHeartBeat(node.getClient(), phrase, groupAddress, groupPort);
         Thread thread = new Thread(heartBeat, "Heart Beat");
         thread.start();
-
-        synchronized (this) {
-            this.wait();
-        }
     }
 
 }

@@ -41,7 +41,6 @@ public class MasterConfiguration extends Configuration {
     @JsonIgnore
     public InetSocketAddress getServerAddress() throws UnknownHostException {
         InetAddress localHost = InetAddress.getLocalHost();
-        port = 8043;
         return new InetSocketAddress(localHost, port);
     }
 

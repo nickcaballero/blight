@@ -76,8 +76,8 @@ public class ProtocolBufferCodecFactory implements ProtocolCodecFactory {
                 SnappyOutputStream snappyStream = new SnappyOutputStream(stream);
 
                 int typeKey = typeMap.get(message.getClass());
-                IOUtils.write(String.valueOf(typeKey), stream);
-                stream.write(TYPE_DELIMITER);
+                IOUtils.write(String.valueOf(typeKey), snappyStream);
+                snappyStream.write(TYPE_DELIMITER);
                 ((MessageLite) message).writeTo(snappyStream);
 
                 IOUtils.closeQuietly(snappyStream);
@@ -101,7 +101,7 @@ public class ProtocolBufferCodecFactory implements ProtocolCodecFactory {
                 methodMap.put(entry.getKey(), method);
 
                 int keyLength = entry.getKey().toString().length();
-                if (0 < keyLength) {
+                if (largestKeySize < keyLength) {
                     largestKeySize = keyLength;
                 }
             }

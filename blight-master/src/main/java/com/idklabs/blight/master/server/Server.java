@@ -3,6 +3,7 @@ package com.idklabs.blight.master.server;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
+import java.util.Collection;
 import java.util.Map;
 
 import org.apache.mina.core.session.IoSession;
@@ -19,7 +20,7 @@ public class Server extends MessageHandler {
 
     private final InetSocketAddress socketAddress;
     private final NioDatagramAcceptor acceptor;
-    private final Map<SocketAddress, IoSession> clients;
+    private final Map<SocketAddress, Client> clients;
 
     public Server(InetSocketAddress socketAddress) throws IOException {
         this.clients = Maps.newConcurrentMap();
@@ -49,11 +50,15 @@ public class Server extends MessageHandler {
 
     private void addClient(SocketAddress remoteAddress, IoSession session) {
         logger.info("Hello client: {}", remoteAddress);
-        clients.put(remoteAddress, session);
+        clients.put(remoteAddress, new Client(session));
     }
 
     private void removeClient(SocketAddress remoteAddress) {
         logger.info("Goodbye client: {}", remoteAddress);
         clients.remove(remoteAddress);
+    }
+
+    public Collection<Client> getClients() {
+        return clients.values();
     }
 }

@@ -4,8 +4,18 @@ import java.net.InetAddress;
 import java.util.Map;
 
 import com.google.common.collect.ImmutableMap;
+import com.idklabs.blight.node.client.Client;
 import com.idklabs.blight.node.client.ClientHeartBeat;
+import com.idklabs.blight.node.gyro.AttitudeController;
+import com.idklabs.blight.node.gyro.device.BarometerDevice;
+import com.idklabs.blight.node.gyro.device.axis.AccelerometerDevice;
+import com.idklabs.blight.node.gyro.device.axis.GyroDevice;
+import com.idklabs.blight.node.gyro.device.axis.MagnetometerDevice;
+import com.idklabs.blight.shared.DefaultConfiguration;
 import com.idklabs.blight.shared.proto.Led.Color;
+import com.pi4j.io.i2c.I2CBus;
+import com.pi4j.io.i2c.I2CFactory;
+import com.pi4j.jni.I2C;
 import com.pi4j.wiringpi.Gpio;
 
 /**
@@ -21,11 +31,12 @@ public class NodeRunner {
         NodeConfiguration configuration = new NodeConfiguration(args);
         Gpio.wiringPiSetup();
 
-        Node node = new Node(DEFAULT_LED_PINS);
+        NodeFactory nodeFactory = new NodeFactory(I2CFactory.getInstance(I2CBus.BUS_1));
+        Node node = nodeFactory.getNode();
 
-        String phrase = configuration.getPhrase();
-        InetAddress groupAddress = configuration.getGroupAddress();
-        int groupPort = configuration.getGroupPort();
+        String phrase = DefaultConfiguration.getPhrase();
+        InetAddress groupAddress = DefaultConfiguration.getGroupAddress();
+        int groupPort = DefaultConfiguration.getGroupPort();
 
         ClientHeartBeat heartBeat =
                         new ClientHeartBeat(node.getClient(), phrase, groupAddress, groupPort);

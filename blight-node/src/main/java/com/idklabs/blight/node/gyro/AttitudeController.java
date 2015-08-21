@@ -19,9 +19,6 @@ public class AttitudeController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AttitudeController.class);
 
-    private final Thread thread;
-    private final double loopPeriod;
-
     private final GyroDevice gyroDevice;
     private final BarometerDevice barometerDevice;
     private final AccelerometerDevice accelerometerDevice;
@@ -39,40 +36,18 @@ public class AttitudeController {
     private double temperature;
     private double altitude;
 
-    public AttitudeController() throws IOException {
-        this.loopPeriod = 0.02;
-
-        I2CBus bus = I2CFactory.getInstance(I2CBus.BUS_1);
-        this.gyroDevice = new GyroDevice(bus);
-        this.barometerDevice = new BarometerDevice(bus);
-        this.accelerometerDevice = new AccelerometerDevice(bus);
-        this.magnetometerDevice = new MagnetometerDevice(bus);
-
-        this.thread = new Thread(() -> {
-            while (!Thread.interrupted()) {
-                try {
-                    readValues();
-                    Thread.sleep((long) (loopPeriod * 1000));
-                } catch (Exception e) {
-                    LOGGER.error("Encountered error while reading gyro", e);
-                }
-            }
-        } , "Gyro Reader");
-    }
-
-    public void start() {
-        if (thread.isAlive()) {
-            throw new IllegalStateException("Already started");
-        }
-        thread.setDaemon(true);
-        thread.start();
+    public AttitudeController(GyroDevice gyroDevice, BarometerDevice barometerDevice, AccelerometerDevice accelerometerDevice, MagnetometerDevice magnetometerDevice) throws IOException {
+        this.gyroDevice = gyroDevice;
+        this.barometerDevice = barometerDevice;
+        this.accelerometerDevice = accelerometerDevice;
+        this.magnetometerDevice = magnetometerDevice;
     }
 
     private double getSeaLevel() {
         return 1013.25F;
     }
 
-    private void readValues() throws Exception {
+    protected void readValues() throws Exception {
         gyroDevice.read();
         gyroX = gyroDevice.getX();
         gyroY = gyroDevice.getY();

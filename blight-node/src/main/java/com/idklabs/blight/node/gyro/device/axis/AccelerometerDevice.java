@@ -9,11 +9,11 @@ import com.pi4j.io.i2c.I2CBus;
  */
 public class AccelerometerDevice extends BaseAxisDrivenDevice {
 
+    public static final byte ADDRESS = 0x32 >> 1;
+
     private static final float GRAVITY = 9.80665F;
     private static final double LSB = 0.001;
     private static final double GRAVITY_LSB_CONSTANT = LSB * GRAVITY;
-
-    private static final byte ADDRESS = 0x32 >> 1;
 
     public AccelerometerDevice(I2CBus bus) throws IOException {
         super(bus, ADDRESS, (byte) (0x28 | 0x80));

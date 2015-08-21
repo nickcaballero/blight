@@ -11,7 +11,8 @@ import com.pi4j.io.i2c.I2CBus;
  */
 public class BarometerDevice extends BaseI2CDevice {
 
-    private static final int ADDRESS = 0x77;
+    public static final int ADDRESS = 0x77;
+
     private static final int REGISTER_CONTROL = 0xF4;
     private static final int REGISTER_DATA = 0xF6;
     private static final int MODE = 3;
@@ -30,10 +31,6 @@ public class BarometerDevice extends BaseI2CDevice {
 
     public BarometerDevice(I2CBus bus) throws IOException {
         super(bus, ADDRESS);
-
-        if (device.read(0xD0) != 0x55) {
-            throw new IllegalStateException("Unable to identify barometer chip");
-        }
 
         int register = 0xA8;
         CAL_AC1 = readInt((register += 2));

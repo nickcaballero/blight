@@ -1,7 +1,6 @@
 package com.idklabs.blight.node;
 
 import java.io.IOException;
-import java.util.Map;
 
 import com.idklabs.blight.node.client.Client;
 import com.idklabs.blight.node.gyro.AttitudeConsumer;
@@ -21,18 +20,17 @@ public class Node {
     private final AttitudeController attitudeController;
     private final Client client;
 
-    public Node(Map<Led.Color, Integer> ledPins) throws IOException {
+    public Node(Client client, LedController ledController, AttitudeController attitudeController) throws IOException {
         this.gpio = GpioFactory.getInstance();
-        this.ledController = new LedController(ledPins, 100);
-        this.attitudeController = new AttitudeController();
-        this.client = new Client();
+        this.ledController = ledController;
+        this.attitudeController = attitudeController;
+        this.client = client;
 
-        client.addConsumer(Led.Change.class, (ioSession, message) -> {
-            ledController.setPwm(message.getColor(), message.getValue());
+        this.client.addConsumer(Led.Change.class, (ioSession, message) -> {
+            this.ledController.setPwm(message.getColor(), message.getValue());
         });
 
         configureGyroConsumer();
-        attitudeController.start();
     }
 
     private void configureGyroConsumer() {

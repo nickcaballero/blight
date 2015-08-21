@@ -13,9 +13,9 @@ import org.slf4j.LoggerFactory;
 /**
  * Created by nick.caballero on 8/20/15.
  */
-public class ClientHeartBeatHandler implements Runnable {
+public class HeartBeatHandler implements Runnable {
 
-    private final static Logger LOGGER = LoggerFactory.getLogger(ClientHeartBeatHandler.class);
+    private final static Logger LOGGER = LoggerFactory.getLogger(HeartBeatHandler.class);
 
     private final MulticastSocket socket;
     private final InetAddress groupAddress;
@@ -23,8 +23,8 @@ public class ClientHeartBeatHandler implements Runnable {
     private final byte[] serverAddressBytes;
     private final String phrase;
 
-    public ClientHeartBeatHandler(String phrase, InetAddress groupAddress, int groupPort,
-                    InetSocketAddress serverAddress) throws IOException {
+    public HeartBeatHandler(String phrase, InetAddress groupAddress, int groupPort,
+                            InetSocketAddress serverAddress) throws IOException {
         this.phrase = phrase;
         this.groupAddress = groupAddress;
         this.groupPort = groupPort;

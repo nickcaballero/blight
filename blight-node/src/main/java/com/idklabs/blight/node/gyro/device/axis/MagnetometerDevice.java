@@ -9,12 +9,12 @@ import com.pi4j.io.i2c.I2CBus;
  */
 public class MagnetometerDevice extends BaseAxisDrivenDevice {
 
+    public static final byte ADDRESS = 0x3C >> 1;
+
     private static final byte GAIN = 0x20;
     private static final int LSB_XY = 1100;
     private static final int LSB_Z = 980;
     private static final int GAUSS_TO_MICRO_TESLA = 100;
-
-    private static final byte ADDRESS = 0x3C >> 1;
 
     public MagnetometerDevice(I2CBus bus) throws IOException {
         super(bus, ADDRESS, (byte) 0x05);

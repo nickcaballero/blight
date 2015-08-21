@@ -34,7 +34,9 @@ public class AttitudeConsumer implements Runnable {
     public void run() {
         while (!Thread.interrupted()) {
             try {
-                sendGyroReading();
+                waitForClient();
+                Sensor.Reading reading = makeSensorReading();
+                client.send(reading);
                 Thread.sleep(consumptionRate);
             } catch (InterruptedException e) {
                 //
@@ -44,18 +46,17 @@ public class AttitudeConsumer implements Runnable {
         }
     }
 
-    private void sendGyroReading() throws InterruptedException {
+    private void waitForClient() throws Exception {
         synchronized (lock) {
-            if (consume && client.isConnected()) {
-                Sensor.Reading reading = makeSensorReading();
-                client.send(reading);
-            } else {
+            if (!consume || !client.isConnected()) {
                 lock.wait();
             }
         }
     }
 
-    private Sensor.Reading makeSensorReading() {
+    private Sensor.Reading makeSensorReading() throws Exception {
+        controller.readValues();
+
         Sensor.Reading.Builder builder = Sensor.Reading.newBuilder();
         builder.setAccelerometer(getAccelerometer());
         builder.setGyro(getGyro());

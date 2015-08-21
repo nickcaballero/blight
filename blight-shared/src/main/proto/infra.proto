@@ -1,0 +1,4 @@
+package com.idklabs.blight.shared.proto;
+
+message Hello {
+}

@@ -1,0 +1,13 @@
+package com.idklabs.blight.shared.proto;
+
+enum Color {
+    RED = 1;
+    GREEN = 2;
+    BLUE = 3;
+    WHITE = 4;
+}
+
+message Change {
+    required Color color = 1;
+    required int32 value = 2;
+}

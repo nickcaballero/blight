@@ -1,9 +1,5 @@
 package com.idklabs.blight.shared.proto;
 
-message Consume {
-    required int64 rate = 1;
-}
-
 message ThreeAxisReading {
     required double x = 1;
     required double y = 2;
@@ -27,9 +23,15 @@ message Barometer {
     required double temperature = 2;
 }
 
-message Reading {
-    required Accelerometer accelerometer = 1;
-    required Magnetometer magnetometer = 2;
-    required Gyro gyro = 3;
-    required Barometer barometer = 4;
+message RawSensorReading {
+    optional Accelerometer accelerometer = 1;
+    optional Magnetometer magnetometer = 2;
+    optional Gyro gyro = 3;
+    optional Barometer barometer = 4;
+}
+
+message AttitudeReading {
+    required double pitch = 1;
+    required double roll = 2;
+    required double yaw = 3;
 }

@@ -8,6 +8,7 @@ import io.netty.channel.SimpleChannelInboundHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.net.SocketAddress;
 import java.util.Map;
 import java.util.function.BiConsumer;
 
@@ -49,5 +50,9 @@ public abstract class MessageHandler<P> extends SimpleChannelInboundHandler<Mess
 
     public void addConsumer(Predicate<Message> predicate, BiConsumer<P, Message> consumer) {
         consumers.put(predicate, consumer);
+    }
+
+    public SocketAddress getAddress() {
+        return ctx.channel().remoteAddress();
     }
 }

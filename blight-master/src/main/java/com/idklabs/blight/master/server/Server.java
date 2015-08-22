@@ -2,14 +2,12 @@ package com.idklabs.blight.master.server;
 
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
-import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.ThreadFactory;
 import java.util.function.BiConsumer;
 
+import com.idklabs.blight.master.Master;
 import io.netty.channel.Channel;
-import io.netty.channel.socket.SocketChannel;
-import io.netty.channel.socket.nio.NioServerSocketChannel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,7 +23,6 @@ import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
 import io.netty.channel.ChannelPipeline;
 import io.netty.channel.nio.NioEventLoopGroup;
-import io.netty.channel.udt.UdtChannel;
 import io.netty.channel.udt.nio.NioUdtProvider;
 import io.netty.handler.logging.LogLevel;
 import io.netty.handler.logging.LoggingHandler;
@@ -42,11 +39,14 @@ public class Server implements MessageConsumer<Client> {
     private final Map<SocketAddress, Client> clients;
     private final ServerBootstrap boot;
     private final Map<Predicate<Message>, BiConsumer<Client, Message>> consumers;
-    private ChannelFuture closeFuture;
+    private final Master master;
     private final NioEventLoopGroup acceptGroup;
     private final NioEventLoopGroup connectGroup;
 
-    public Server(InetSocketAddress socketAddress) throws Exception {
+    private ChannelFuture closeFuture;
+
+    public Server(InetSocketAddress socketAddress, Master master) throws Exception {
+        this.master = master;
         this.clients = Maps.newConcurrentMap();
         this.consumers = Maps.newHashMap();
         this.socketAddress = socketAddress;
@@ -74,7 +74,7 @@ public class Server implements MessageConsumer<Client> {
         PipelineUtil.configureProtocolBufferHandler(pipeline);
         pipeline.addLast(new LoggingHandler(LogLevel.TRACE));
 
-        ClientHandler clientHandler = new ClientHandler(this, ch.remoteAddress());
+        ClientHandler clientHandler = new ClientHandler(this);
         consumers.forEach(clientHandler::addConsumer);
         pipeline.addLast(clientHandler);
     }
@@ -88,18 +88,11 @@ public class Server implements MessageConsumer<Client> {
     }
 
     protected void addClient(Client client) {
-        SocketAddress remoteAddress = client.getRemoteAddress();
-        LOGGER.info("Hello client: {}", remoteAddress);
-        clients.put(remoteAddress, client);
+        master.addClient(client);
     }
 
-    protected void removeClient(SocketAddress remoteAddress) {
-        LOGGER.info("Goodbye client: {}", remoteAddress);
-        clients.remove(remoteAddress);
-    }
-
-    public Collection<Client> getClients() {
-        return clients.values();
+    protected void removeClient(Client client) {
+        master.removeClient(client);
     }
 
     @Override

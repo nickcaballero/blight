@@ -10,6 +10,8 @@ import java.util.Set;
 
 import org.apache.commons.io.IOUtils;
 import org.reflections.Reflections;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.xerial.snappy.SnappyInputStream;
 import org.xerial.snappy.SnappyOutputStream;
 
@@ -84,6 +86,8 @@ public class ProtocolBufferChannelHandlerFactory {
 
     private static class Decoder extends MessageToMessageDecoder<ByteBuf> {
 
+        private static final Logger LOGGER = LoggerFactory.getLogger(Decoder.class);
+
         private final Map<Integer, Method> methodMap;
         private final int typeKeySize;
 
@@ -105,12 +109,23 @@ public class ProtocolBufferChannelHandlerFactory {
         @Override
         protected void decode(ChannelHandlerContext ctx, ByteBuf msg, List<Object> out)
                         throws Exception {
-            InputStream stream = new SnappyInputStream(new ByteBufInputStream(msg));
+            InputStream inputStream = new ByteBufInputStream(msg);
+            try {
+                Object object = decode(inputStream);
+                out.add(object);
+            } catch (Exception e) {
+                LOGGER.warn("Encountered decoding error. {}", e.getMessage());
+                out.add(new Object());
+            }
+        }
+
+        private Object decode(InputStream inputStream) throws Exception {
+            InputStream stream = new SnappyInputStream(inputStream);
             int typeKey = readTypeKey(stream);
             Method type = methodMap.get(typeKey);
             Object object = type.invoke(null, stream);
-            out.add(object);
             IOUtils.closeQuietly(stream);
+            return object;
         }
 
         private int readTypeKey(InputStream stream) throws IOException {

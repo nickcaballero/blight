@@ -11,11 +11,9 @@ import io.netty.channel.ChannelHandlerContext;
 public class ClientHandler extends MessageHandler<Client> {
 
     private final Server server;
-    private final SocketAddress remoteAddress;
 
-    public ClientHandler(Server server, SocketAddress remoteAddress) {
+    public ClientHandler(Server server) {
         this.server = server;
-        this.remoteAddress = remoteAddress;
     }
 
     @Override
@@ -26,12 +24,12 @@ public class ClientHandler extends MessageHandler<Client> {
 
     @Override
     protected Client makePeer(ChannelHandlerContext ctx) {
-        return new Client(remoteAddress, this);
+        return new Client(this);
     }
 
     @Override
     public void channelInactive(ChannelHandlerContext ctx) throws Exception {
         super.channelInactive(ctx);
-        server.removeClient(remoteAddress);
+        server.removeClient(peer);
     }
 }

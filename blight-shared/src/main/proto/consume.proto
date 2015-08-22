@@ -1,0 +1,19 @@
+package com.idklabs.blight.shared.proto;
+import "sensor.proto";
+
+message Request {
+    enum Type {
+        ACCELEROMETER = 1;
+        MAGNETOMETER = 2;
+        GYRO = 3;
+        BAROMETER = 4;
+        ATTITUDE = 5;
+    }
+    required int64 rate = 1;
+    repeated Type types = 2;
+}
+
+message Response {
+    optional RawSensorReading raw = 1;
+    optional AttitudeReading attitude = 2;
+}

@@ -9,16 +9,14 @@ import java.net.SocketAddress;
  */
 public class Client {
 
-    private final SocketAddress remoteAddress;
     private final ClientHandler handler;
 
-    public Client(SocketAddress remoteAddress, ClientHandler handler) {
-        this.remoteAddress = remoteAddress;
+    public Client(ClientHandler handler) {
         this.handler = handler;
     }
 
-    public SocketAddress getRemoteAddress() {
-        return remoteAddress;
+    public SocketAddress getAddress() {
+        return handler.getAddress();
     }
 
     public void write(Message message) {
@@ -27,5 +25,10 @@ public class Client {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+
+    @Override
+    public String toString() {
+        return getAddress().toString();
     }
 }

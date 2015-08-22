@@ -1,5 +1,7 @@
 package com.idklabs.blight.node.gyro;
 
+import static java.lang.Math.*;
+
 import java.io.IOException;
 
 import org.slf4j.Logger;
@@ -9,8 +11,6 @@ import com.idklabs.blight.node.gyro.device.BarometerDevice;
 import com.idklabs.blight.node.gyro.device.axis.AccelerometerDevice;
 import com.idklabs.blight.node.gyro.device.axis.GyroDevice;
 import com.idklabs.blight.node.gyro.device.axis.MagnetometerDevice;
-import com.pi4j.io.i2c.I2CBus;
-import com.pi4j.io.i2c.I2CFactory;
 
 /**
  * Created by nick.caballero on 8/21/15.
@@ -35,8 +35,13 @@ public class AttitudeController {
     private double magZ;
     private double temperature;
     private double altitude;
+    private double roll;
+    private double pitch;
+    private double yaw;
 
-    public AttitudeController(GyroDevice gyroDevice, BarometerDevice barometerDevice, AccelerometerDevice accelerometerDevice, MagnetometerDevice magnetometerDevice) throws IOException {
+    public AttitudeController(GyroDevice gyroDevice, BarometerDevice barometerDevice,
+                    AccelerometerDevice accelerometerDevice, MagnetometerDevice magnetometerDevice)
+                                    throws IOException {
         this.gyroDevice = gyroDevice;
         this.barometerDevice = barometerDevice;
         this.accelerometerDevice = accelerometerDevice;
@@ -65,6 +70,29 @@ public class AttitudeController {
 
         temperature = barometerDevice.readTemperature();
         altitude = barometerDevice.readAltitude(getSeaLevel());
+
+        calculateAttitude();
+    }
+
+    /**
+     * Based on https://github.com/adafruit/Adafruit_10DOF/blob/master/Adafruit_10DOF.cpp
+     */
+    private void calculateAttitude() {
+        double roll = atan2(accY, accZ);
+
+        double pitch;
+        if (accY * sin(roll) + accY * cos(roll) == 0) {
+            pitch = accX > 0 ? (PI / 2) : (-PI / 2);
+        } else {
+            pitch = Math.atan(-accX / (accY * sin(roll) + accZ * cos(roll)));
+        }
+
+        double yaw = atan2(magZ * sin(roll) - magY * cos(roll), magX * cos(pitch)
+                        + magY * sin(pitch) * sin(roll) + magZ * sin(pitch) * cos(roll));
+
+        this.roll = toDegrees(roll);
+        this.pitch = toDegrees(pitch);
+        this.yaw = toDegrees(yaw);
     }
 
     public double getGyroX() {
@@ -109,5 +137,17 @@ public class AttitudeController {
 
     public double getAltitude() {
         return altitude;
+    }
+
+    public double getRoll() {
+        return roll;
+    }
+
+    public double getPitch() {
+        return pitch;
+    }
+
+    public double getYaw() {
+        return yaw;
     }
 }

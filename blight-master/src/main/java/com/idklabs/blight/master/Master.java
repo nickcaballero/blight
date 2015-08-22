@@ -2,15 +2,17 @@ package com.idklabs.blight.master;
 
 import java.net.InetSocketAddress;
 import java.util.Collection;
-import java.util.stream.Collectors;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.google.common.collect.Maps;
+import com.google.common.eventbus.EventBus;
+import com.idklabs.blight.master.consume.NodeConsumeResponse;
 import com.idklabs.blight.master.server.Client;
 import com.idklabs.blight.master.server.Server;
-import com.idklabs.blight.shared.proto.Infra;
-import com.idklabs.blight.shared.proto.Sensor;
+import com.idklabs.blight.shared.proto.Consume;
 
 /**
  * Created by nick.caballero on 8/21/15.
@@ -19,17 +21,22 @@ public class Master {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(Master.class);
 
-    private Server server;
+    private final Server server;
+    private final EventBus sensorReadingEventBus;
+    private final Map<Client, Node> nodes;
 
     public Master(InetSocketAddress socketAddress) throws Exception {
-        this.server = new Server(socketAddress);
+        this.server = new Server(socketAddress, this);
+        this.sensorReadingEventBus = new EventBus("sensor-readings");
+        this.nodes = Maps.newConcurrentMap();
 
-        server.addConsumer(Infra.Hello.class, (peer, hello) -> {
-            peer.write(Sensor.Consume.newBuilder().setRate(50).build());
-        });
-
-        server.addConsumer(Sensor.Reading.class, (peer, reading) -> {
-            LOGGER.info("Received reading: {}", reading.toString());
+        server.addConsumer(Consume.Response.class, (client, reading) -> {
+            Node node = nodes.get(client);
+            if (node == null) {
+                LOGGER.warn("Orphan reading for client {}", client.getAddress());
+                return;
+            }
+            sensorReadingEventBus.post(new NodeConsumeResponse(node, reading));
         });
     }
 
@@ -38,7 +45,11 @@ public class Master {
     }
 
     public Collection<Node> getNodes() {
-        return server.getClients().stream().map(this::asNode).collect(Collectors.toList());
+        return nodes.values();
+    }
+
+    public EventBus getSensorReadingEventBus() {
+        return sensorReadingEventBus;
     }
 
     public Node asNode(Client client) {
@@ -47,5 +58,18 @@ public class Master {
 
     public Server getServer() {
         return server;
+    }
+
+    public void addClient(Client client) {
+        nodes.put(client, asNode(client));
+    }
+
+    public void removeClient(Client client) {
+        nodes.remove(client);
+    }
+
+    public Node getNodeById(String id) {
+        return nodes.values().stream().filter(node -> id.equals(node.getId())).findFirst()
+                        .orElse(null);
     }
 }

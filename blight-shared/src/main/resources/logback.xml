@@ -6,6 +6,7 @@
     </appender>
 
     <logger name="org.apache.mina.filter.codec.ProtocolCodecFilter" level="info" />
+    <logger name="org.eclipse.jetty" level="info" />
 
     <root level="debug">
         <appender-ref ref="STDOUT" />

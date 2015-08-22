@@ -1,6 +1,6 @@
 package com.idklabs.blight.node;
 
-import com.idklabs.blight.node.client.Client;
+import com.idklabs.blight.node.client.impl.Client;
 import com.idklabs.blight.node.gyro.AttitudeController;
 import com.idklabs.blight.node.gyro.device.BarometerDevice;
 import com.idklabs.blight.node.gyro.device.axis.AccelerometerDevice;
@@ -32,7 +32,7 @@ public class NodeFactory {
         return new LedController(NodeRunner.DEFAULT_LED_PINS, 100);
     }
 
-    protected Client getClient() {
+    protected Client getClient() throws Exception {
         return new Client();
     }
 

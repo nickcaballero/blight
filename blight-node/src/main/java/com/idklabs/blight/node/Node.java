@@ -2,7 +2,8 @@ package com.idklabs.blight.node;
 
 import java.io.IOException;
 
-import com.idklabs.blight.node.client.Client;
+import com.idklabs.blight.node.client.impl.Client;
+import com.idklabs.blight.node.client.NodeClient;
 import com.idklabs.blight.node.gyro.AttitudeConsumer;
 import com.idklabs.blight.node.gyro.AttitudeController;
 import com.idklabs.blight.shared.proto.Led;
@@ -18,7 +19,7 @@ public class Node {
     private final GpioController gpio;
     private final LedController ledController;
     private final AttitudeController attitudeController;
-    private final Client client;
+    private final NodeClient client;
 
     public Node(Client client, LedController ledController, AttitudeController attitudeController) throws IOException {
         this.gpio = GpioFactory.getInstance();
@@ -45,7 +46,7 @@ public class Node {
         return gpio;
     }
 
-    public Client getClient() {
+    public NodeClient getClient() {
         return client;
     }
 }

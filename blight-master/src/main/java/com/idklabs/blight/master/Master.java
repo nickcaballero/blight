@@ -1,6 +1,5 @@
 package com.idklabs.blight.master;
 
-import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.Collection;
 import java.util.stream.Collectors;
@@ -22,19 +21,19 @@ public class Master {
 
     private Server server;
 
-    public Master(InetSocketAddress socketAddress) throws IOException {
+    public Master(InetSocketAddress socketAddress) throws Exception {
         this.server = new Server(socketAddress);
 
-        server.addConsumer(Infra.Hello.class, (ioSession, hello) -> {
-            ioSession.write(Sensor.Consume.newBuilder().setRate(50).build());
+        server.addConsumer(Infra.Hello.class, (peer, hello) -> {
+            peer.write(Sensor.Consume.newBuilder().setRate(50).build());
         });
 
-        server.addConsumer(Sensor.Reading.class, (ioSession, reading) -> {
+        server.addConsumer(Sensor.Reading.class, (peer, reading) -> {
             LOGGER.info("Received reading: {}", reading.toString());
         });
     }
 
-    public void start() throws IOException {
+    public void start() throws Exception {
         server.accept();
     }
 

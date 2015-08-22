@@ -1,10 +1,10 @@
 package com.idklabs.blight.node.gyro;
 
-import org.apache.mina.core.session.IoSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.idklabs.blight.node.client.Client;
+import com.idklabs.blight.node.client.NodeClient;
+import com.idklabs.blight.node.client.NodeServer;
 import com.idklabs.blight.shared.proto.Sensor;
 import com.idklabs.blight.shared.proto.Sensor.Accelerometer;
 import com.idklabs.blight.shared.proto.Sensor.Gyro;
@@ -19,12 +19,12 @@ public class AttitudeConsumer implements Runnable {
     private static final Logger LOGGER = LoggerFactory.getLogger(AttitudeConsumer.class);
 
     private final AttitudeController controller;
-    private final Client client;
+    private final NodeClient client;
     private final Object lock;
     private long consumptionRate;
     private boolean consume;
 
-    public AttitudeConsumer(AttitudeController controller, Client client) {
+    public AttitudeConsumer(AttitudeController controller, NodeClient client) {
         this.controller = controller;
         this.client = client;
         this.lock = new Object();
@@ -94,7 +94,7 @@ public class AttitudeConsumer implements Runnable {
         return ThreeAxisReading.newBuilder().setX(x).setY(y).setZ(z).build();
     }
 
-    public void handleMessage(IoSession ioSession, Sensor.Consume message) {
+    public void handleMessage(NodeServer server, Sensor.Consume message) {
         synchronized (lock) {
             if (message.getRate() == 0 && consume) {
                 consume = false;

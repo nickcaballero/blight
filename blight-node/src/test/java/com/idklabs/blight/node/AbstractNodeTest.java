@@ -7,6 +7,7 @@ import static org.mockito.Mockito.spy;
 
 import java.io.IOException;
 
+import com.idklabs.blight.node.client.impl.Client;
 import org.junit.Before;
 import org.junit.runner.RunWith;
 import org.powermock.api.mockito.PowerMockito;
@@ -23,6 +24,8 @@ import com.pi4j.jni.I2C;
 import com.pi4j.util.NativeLibraryLoader;
 import com.pi4j.wiringpi.Gpio;
 import com.pi4j.wiringpi.SoftPwm;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Created by nick.caballero on 8/20/15.
@@ -31,15 +34,19 @@ import com.pi4j.wiringpi.SoftPwm;
 @PrepareForTest({NativeLibraryLoader.class, SoftPwm.class, Gpio.class, I2C.class})
 public abstract class AbstractNodeTest {
 
+    protected Logger logger;
     protected Node node;
     protected BarometerDevice barometerDevice;
     protected MagnetometerDevice magnetometerDevice;
     protected GyroDevice gyroDevice;
     protected AccelerometerDevice accelerometerDevice;
     protected LedController ledController;
+    private Client client;
 
     @Before
     public void setUp() throws Exception {
+        logger = LoggerFactory.getLogger(getClass());
+
         PowerMockito.mockStatic(NativeLibraryLoader.class);
         PowerMockito.mockStatic(SoftPwm.class);
         PowerMockito.mockStatic(Gpio.class);
@@ -60,7 +67,14 @@ public abstract class AbstractNodeTest {
         ledController = getLedController();
         doReturn(ledController).when(nodeFactory).getLedController();
 
+        client = getClient();
+        doReturn(client).when(nodeFactory).getClient();
+
         node = nodeFactory.getNode();
+    }
+
+    protected Client getClient() throws Exception {
+        return mock(Client.class);
     }
 
     protected LedController getLedController() {

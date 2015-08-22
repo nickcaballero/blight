@@ -30,7 +30,7 @@ public class MasterApplication extends Application<MasterConfiguration> {
         environment.jersey().register(nodeResource);
     }
 
-    private Master startMaster(MasterConfiguration configuration) throws IOException {
+    private Master startMaster(MasterConfiguration configuration) throws Exception {
         Master master = new Master(configuration.getServerAddress());
         master.start();
         return master;

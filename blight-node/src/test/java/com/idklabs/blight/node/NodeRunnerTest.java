@@ -2,9 +2,10 @@ package com.idklabs.blight.node;
 
 import java.net.InetAddress;
 
+import com.idklabs.blight.node.client.impl.Client;
 import org.junit.Test;
 
-import com.idklabs.blight.node.client.ClientHeartBeat;
+import com.idklabs.blight.node.client.impl.ClientHeartBeat;
 import com.idklabs.blight.shared.DefaultConfiguration;
 
 /**
@@ -22,6 +23,16 @@ public class NodeRunnerTest extends AbstractNodeTest {
                         new ClientHeartBeat(node.getClient(), phrase, groupAddress, groupPort);
         Thread thread = new Thread(heartBeat, "Heart Beat");
         thread.start();
+
+//        synchronized (this) {
+//            while (!Thread.interrupted()) {
+//                wait();
+//            }
+//        }
     }
 
+    @Override
+    protected Client getClient() throws Exception {
+        return new Client();
+    }
 }

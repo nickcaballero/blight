@@ -16,6 +16,6 @@ public class Node {
     }
 
     public SocketAddress getAddress() {
-        return client.getSession().getRemoteAddress();
+        return client.getRemoteAddress();
     }
 }

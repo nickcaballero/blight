@@ -4,43 +4,43 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Method;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import org.apache.commons.io.IOUtils;
-import org.apache.mina.core.buffer.IoBuffer;
-import org.apache.mina.core.session.IoSession;
-import org.apache.mina.filter.codec.ProtocolCodecFactory;
-import org.apache.mina.filter.codec.ProtocolDecoder;
-import org.apache.mina.filter.codec.ProtocolDecoderAdapter;
-import org.apache.mina.filter.codec.ProtocolDecoderOutput;
-import org.apache.mina.filter.codec.ProtocolEncoder;
-import org.apache.mina.filter.codec.ProtocolEncoderAdapter;
-import org.apache.mina.filter.codec.ProtocolEncoderOutput;
 import org.reflections.Reflections;
+import org.xerial.snappy.SnappyInputStream;
+import org.xerial.snappy.SnappyOutputStream;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.google.common.collect.Maps;
 import com.google.protobuf.GeneratedMessage;
 import com.google.protobuf.MessageLite;
+import com.google.protobuf.MessageLiteOrBuilder;
 import com.idklabs.blight.shared.proto.Led;
-import org.xerial.snappy.SnappyInputStream;
-import org.xerial.snappy.SnappyOutputStream;
+
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.ByteBufInputStream;
+import io.netty.buffer.Unpooled;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.handler.codec.MessageToMessageDecoder;
+import io.netty.handler.codec.MessageToMessageEncoder;
 
 /**
  * Created by nick.caballero on 8/20/15.
  */
-public class ProtocolBufferCodecFactory implements ProtocolCodecFactory {
+public class ProtocolBufferChannelHandlerFactory {
 
     public static final char TYPE_DELIMITER = '_';
     private final BiMap<Class<?>, Integer> typeMap;
 
-    public ProtocolBufferCodecFactory() {
+    public ProtocolBufferChannelHandlerFactory() {
         this(Led.class.getPackage().getName());
     }
 
-    public ProtocolBufferCodecFactory(String packageToScan) {
+    public ProtocolBufferChannelHandlerFactory(String packageToScan) {
         Reflections reflections = new Reflections(packageToScan);
         Set<Class<? extends GeneratedMessage>> messageTypes =
                         reflections.getSubTypesOf(GeneratedMessage.class);
@@ -50,17 +50,15 @@ public class ProtocolBufferCodecFactory implements ProtocolCodecFactory {
         }
     }
 
-    @Override
-    public ProtocolEncoder getEncoder(IoSession session) throws Exception {
+    public Encoder getEncoder() throws Exception {
         return new Encoder(typeMap);
     }
 
-    @Override
-    public ProtocolDecoder getDecoder(IoSession session) throws Exception {
+    public Decoder getDecoder() throws Exception {
         return new Decoder(typeMap.inverse());
     }
 
-    private static class Encoder extends ProtocolEncoderAdapter {
+    private static class Encoder extends MessageToMessageEncoder<MessageLiteOrBuilder> {
 
         private final Map<Class<?>, Integer> typeMap;
 
@@ -69,26 +67,22 @@ public class ProtocolBufferCodecFactory implements ProtocolCodecFactory {
         }
 
         @Override
-        public void encode(IoSession session, Object message, ProtocolEncoderOutput out)
+        protected void encode(ChannelHandlerContext ctx, MessageLiteOrBuilder msg, List<Object> out)
                         throws Exception {
-            if (message instanceof GeneratedMessage) {
-                ByteArrayOutputStream stream = new ByteArrayOutputStream();
-                SnappyOutputStream snappyStream = new SnappyOutputStream(stream);
+            ByteArrayOutputStream stream = new ByteArrayOutputStream();
+            SnappyOutputStream snappyStream = new SnappyOutputStream(stream);
 
-                int typeKey = typeMap.get(message.getClass());
-                IOUtils.write(String.valueOf(typeKey), snappyStream);
-                snappyStream.write(TYPE_DELIMITER);
-                ((MessageLite) message).writeTo(snappyStream);
+            int typeKey = typeMap.get(msg.getClass());
+            IOUtils.write(String.valueOf(typeKey), snappyStream);
+            snappyStream.write(TYPE_DELIMITER);
+            ((MessageLite) msg).writeTo(snappyStream);
 
-                IOUtils.closeQuietly(snappyStream);
-                out.write(IoBuffer.wrap(stream.toByteArray()));
-            } else {
-                throw new IllegalArgumentException("Not a Protocol Message");
-            }
+            IOUtils.closeQuietly(snappyStream);
+            out.add(Unpooled.wrappedBuffer(stream.toByteArray()));
         }
     }
 
-    private static class Decoder extends ProtocolDecoderAdapter {
+    private static class Decoder extends MessageToMessageDecoder<ByteBuf> {
 
         private final Map<Integer, Method> methodMap;
         private final int typeKeySize;
@@ -109,13 +103,13 @@ public class ProtocolBufferCodecFactory implements ProtocolCodecFactory {
         }
 
         @Override
-        public void decode(IoSession session, IoBuffer in, ProtocolDecoderOutput out)
+        protected void decode(ChannelHandlerContext ctx, ByteBuf msg, List<Object> out)
                         throws Exception {
-            InputStream stream = new SnappyInputStream(in.asInputStream());
+            InputStream stream = new SnappyInputStream(new ByteBufInputStream(msg));
             int typeKey = readTypeKey(stream);
             Method type = methodMap.get(typeKey);
             Object object = type.invoke(null, stream);
-            out.write(object);
+            out.add(object);
             IOUtils.closeQuietly(stream);
         }
 

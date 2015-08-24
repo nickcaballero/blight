@@ -1,4 +1,4 @@
-package com.idklabs.blight.master.consume.websocket;
+package com.idklabs.blight.master.rest.websocket;
 
 import java.util.Map;
 
@@ -49,7 +49,7 @@ public class NodeSocketServlet extends WebSocketServlet implements WebSocketCrea
     private Object createSocketByNodeId(String id) {
         Node node = master.getNodeById(id);
         if (node != null) {
-            return new NodeConsumeEndpoint(master, environment.getObjectMapper(), node);
+            return new NodeSocketEndpoint(master, environment.getObjectMapper(), node);
         } else {
             throw new IllegalArgumentException("Node not found: " + id);
         }

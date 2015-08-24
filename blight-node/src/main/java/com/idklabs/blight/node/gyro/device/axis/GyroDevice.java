@@ -31,4 +31,9 @@ public class GyroDevice extends BaseAxisDrivenDevice {
         y *= SENSITIVITY_DPS_TO_RADS;
         z *= SENSITIVITY_DPS_TO_RADS;
     }
+
+    @Override
+    protected long readIntFromBuffer(int offset) {
+        return buffer[offset] | (buffer[offset + 1] << 8);
+    }
 }

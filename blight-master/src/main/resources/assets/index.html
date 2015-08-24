@@ -9,23 +9,21 @@
             src="js/require-config.js"></script>
     <script type="text/javascript"
             src="js/main.js"></script>
+    <style type="text/css">
+        div.node {
+            display: inline-block;
+        }
+    </style>
 </head>
 <body>
 <h3>Hello</h3>
+<div data-bind="colorWheel: master"></div>
 <button data-bind="click: reload">Reload Nodes</button>
-<input type="number" data-bind="value: rate"/>
-<select multiple data-bind="selectedOptions: types">
-    <option>ATTITUDE</option>
-    <option>GYRO</option>
-    <option>MAGNETOMETER</option>
-    <option>ACCELEROMETER</option>
-    <option>BAROMETER</option>
-</select>
 
-<div data-bind="foreach: nodes">
+<div data-bind="foreach: nodes" class="node">
     <span data-bind="text: address"></span>
-    <button data-bind="click: $parent.consumeReadings">Consume Readings</button>
-    <pre data-bind="text: JSON.stringify(lastReading() || {}, null, 2)"></pre>
+    <button data-bind="click: $parent.connectToNode">Connect to Node</button>
+    <div data-bind="cube: $data"></div>
 </div>
 </body>
 </html>

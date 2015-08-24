@@ -1,5 +1,7 @@
 package com.idklabs.blight.node;
 
+import java.io.IOException;
+
 import com.idklabs.blight.node.client.impl.Client;
 import com.idklabs.blight.node.gyro.AttitudeController;
 import com.idklabs.blight.node.gyro.device.BarometerDevice;
@@ -7,8 +9,6 @@ import com.idklabs.blight.node.gyro.device.axis.AccelerometerDevice;
 import com.idklabs.blight.node.gyro.device.axis.GyroDevice;
 import com.idklabs.blight.node.gyro.device.axis.MagnetometerDevice;
 import com.pi4j.io.i2c.I2CBus;
-
-import java.io.IOException;
 
 /**
  * Created by nick.caballero on 8/21/15.
@@ -29,7 +29,7 @@ public class NodeFactory {
     }
 
     protected LedController getLedController() {
-        return new LedController(NodeRunner.DEFAULT_LED_PINS, 100);
+        return new LedController(NodeRunner.DEFAULT_LED_PINS, NodeRunner.DEFAULT_LED_RANGE);
     }
 
     protected Client getClient() throws Exception {
@@ -57,6 +57,7 @@ public class NodeFactory {
         BarometerDevice barometerDevice = getBarometerDevice();
         AccelerometerDevice accelerometerDevice = getAccelerometerDevice();
         MagnetometerDevice magnetometerDevice = getMagnetometerDevice();
-        return new AttitudeController(gyroDevice, barometerDevice, accelerometerDevice, magnetometerDevice);
+        return new AttitudeController(gyroDevice, barometerDevice, accelerometerDevice,
+                        magnetometerDevice);
     }
 }

@@ -34,4 +34,9 @@ public class MagnetometerDevice extends BaseAxisDrivenDevice {
         y = y / LSB_XY * GAUSS_TO_MICRO_TESLA;
         z = z / LSB_Z * GAUSS_TO_MICRO_TESLA;
     }
+
+    @Override
+    protected long readIntFromBuffer(int offset) {
+        return buffer[offset] | buffer[offset + 1] << 8;
+    }
 }

@@ -6,7 +6,7 @@ import javax.servlet.ServletRegistration.Dynamic;
 
 import com.hubspot.jackson.datatype.protobuf.ProtobufModule;
 import com.idklabs.blight.master.rest.NodeResource;
-import com.idklabs.blight.master.consume.websocket.NodeSocketServlet;
+import com.idklabs.blight.master.rest.websocket.NodeSocketServlet;
 import com.idklabs.blight.master.server.HeartBeatHandler;
 
 import io.dropwizard.Application;

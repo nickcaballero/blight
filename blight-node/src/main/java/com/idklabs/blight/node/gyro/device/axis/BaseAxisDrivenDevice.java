@@ -10,12 +10,12 @@ import com.pi4j.io.i2c.I2CBus;
  *
  * Based on https://github.com/adafruit/Adafruit_LSM303DLHC/blob/master/Adafruit_LSM303_U.cpp
  */
-public class BaseAxisDrivenDevice extends BaseI2CDevice {
+public abstract class BaseAxisDrivenDevice extends BaseI2CDevice {
 
     protected final byte[] buffer;
-    protected double x;
-    protected double y;
-    protected double z;
+    protected float x;
+    protected float y;
+    protected float z;
     private byte readCommand;
 
     public BaseAxisDrivenDevice(I2CBus bus, byte address, byte readCommand) throws IOException {
@@ -24,21 +24,19 @@ public class BaseAxisDrivenDevice extends BaseI2CDevice {
         this.readCommand = readCommand;
     }
 
-    public double getX() {
+    public float getX() {
         return x;
     }
 
-    public double getY() {
+    public float getY() {
         return y;
     }
 
-    public double getZ() {
+    public float getZ() {
         return z;
     }
 
-    protected int readIntFromBuffer(int offset) {
-        return (buffer[offset] & (0xFF << 8)) | (buffer[offset + 1] & 0xFF);
-    }
+    protected abstract long readIntFromBuffer(int offset);
 
     public void read() throws IOException {
         device.write(readCommand);

@@ -84,11 +84,14 @@ public class AttitudeController {
         if (accY * sin(roll) + accY * cos(roll) == 0) {
             pitch = accX > 0 ? (PI / 2) : (-PI / 2);
         } else {
-            pitch = Math.atan(-accX / (accY * sin(roll) + accZ * cos(roll)));
+            pitch = Math.atan(-accX / (accY * sin(roll) //
+                            + accZ * cos(roll)));
         }
 
-        double yaw = atan2(magZ * sin(roll) - magY * cos(roll), magX * cos(pitch)
-                        + magY * sin(pitch) * sin(roll) + magZ * sin(pitch) * cos(roll));
+        double yaw = atan2(magZ * sin(roll) - magY * cos(roll),
+                        magX * cos(pitch) //
+                                        + magY * sin(pitch) * sin(roll) //
+                                        + magZ * sin(pitch) * cos(roll));
 
         this.roll = toDegrees(roll);
         this.pitch = toDegrees(pitch);

@@ -2,8 +2,8 @@ box: java:8-jdk
 build:
   steps:
     - install-packages:
-        packages: protobuf-compiler
+        packages: protobuf-compiler maven
     - script:
-        name: echo
+        name: Maven Test
         code: |
           mvn test

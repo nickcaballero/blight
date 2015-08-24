@@ -26,7 +26,7 @@ public class ReadingConsumerTest extends AbstractIntegrationTest {
         });
 
         sendConsumeRequest(10, Consume.Request.Type.ATTITUDE);
-        Assert.assertTrue(future.get(20, TimeUnit.MILLISECONDS));
+        Assert.assertTrue(future.get(100, TimeUnit.MILLISECONDS));
     }
 
     @Test

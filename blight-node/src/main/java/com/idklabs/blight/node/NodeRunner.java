@@ -19,7 +19,7 @@ public class NodeRunner {
     public static final Map<Color, Integer> DEFAULT_LED_PINS =
                     ImmutableMap.<Color, Integer>builder().put(Color.RED, 0).put(Color.GREEN, 1)
                                     .put(Color.BLUE, 2).build();
-    protected static final int DEFAULT_LED_RANGE = 100;
+    public static final int DEFAULT_LED_RANGE = 100;
 
     public static void main(String[] args) throws Exception {
         NodeConfiguration configuration = new NodeConfiguration(args);

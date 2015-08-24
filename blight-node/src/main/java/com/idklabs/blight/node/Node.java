@@ -21,6 +21,12 @@ public class Node {
     private final AttitudeController attitudeController;
     private final NodeClient client;
 
+    private final AttitudeConsumer attitudeConsumer;
+    private Thread attitudeConsumerThread;
+
+    private final RemoteConsumer remoteConsumer;
+    private Thread remoteConsumerThread;
+
     public Node(Client client, LedController ledController, AttitudeController attitudeController)
                     throws IOException {
         this.gpio = GpioFactory.getInstance();
@@ -32,25 +38,34 @@ public class Node {
             this.ledController.setPwm(message.getColor(), message.getValue());
         });
 
-        AttitudeConsumer attitudeConsumer = configureAttitudeConsumer();
-        configureRemoteConsumer(attitudeConsumer);
+        this.attitudeConsumer = configureAttitudeConsumer();
+        this.remoteConsumer = configureRemoteConsumer(attitudeConsumer);
     }
 
-    private void configureRemoteConsumer(AttitudeConsumer attitudeConsumer) {
+    private RemoteConsumer configureRemoteConsumer(AttitudeConsumer attitudeConsumer) {
         RemoteConsumer remoteConsumer =
                         new RemoteConsumer(attitudeController, attitudeConsumer, client);
-        Thread remoteConsumerThread = new Thread(remoteConsumer, "Remote Consumer");
+        remoteConsumerThread = new Thread(remoteConsumer, "Remote Consumer");
         remoteConsumerThread.setDaemon(true);
         remoteConsumerThread.start();
         client.addConsumer(Consume.Request.class, remoteConsumer::handleMessage);
+        return remoteConsumer;
     }
 
     private AttitudeConsumer configureAttitudeConsumer() {
         AttitudeConsumer attitudeConsumer = new AttitudeConsumer(attitudeController);
-        Thread gyroConsumerThread = new Thread(attitudeConsumer, "Attitude Consumer");
-        gyroConsumerThread.setDaemon(true);
-        gyroConsumerThread.start();
+        attitudeConsumerThread = new Thread(attitudeConsumer, "Attitude Consumer");
+        attitudeConsumerThread.setDaemon(true);
+        attitudeConsumerThread.start();
         return attitudeConsumer;
+    }
+
+    public boolean isConsumingAttitude() {
+        return attitudeConsumer.isConsuming() && attitudeConsumerThread.isAlive();
+    }
+
+    public boolean hasRemoteConsumer() {
+        return remoteConsumer.isConsuming() && remoteConsumerThread.isAlive();
     }
 
     public GpioController getGpio() {

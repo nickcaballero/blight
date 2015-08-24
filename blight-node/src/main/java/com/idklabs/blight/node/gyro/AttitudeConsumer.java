@@ -2,16 +2,16 @@ package com.idklabs.blight.node.gyro;
 
 import java.util.concurrent.atomic.AtomicLong;
 
-import com.idklabs.blight.shared.consume.ConsumeRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.idklabs.blight.shared.consume.ConsumeRequest;
 import com.idklabs.blight.shared.consume.ConsumeRequestHandler;
 
 /**
  * Created by nick.caballero on 8/21/15.
  */
-public class AttitudeConsumer extends ConsumeRequestHandler<ConsumeRequest> implements Runnable {
+public class AttitudeConsumer extends ConsumeRequestHandler<ConsumeRequest>implements Runnable {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AttitudeConsumer.class);
 
@@ -59,4 +59,9 @@ public class AttitudeConsumer extends ConsumeRequestHandler<ConsumeRequest> impl
         }
     }
 
+    public boolean isConsuming() {
+        synchronized (consumptionRate) {
+            return consumptionRate.get() > 0;
+        }
+    }
 }

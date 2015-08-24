@@ -114,7 +114,7 @@ public class RemoteConsumer implements Runnable {
 
     private Sensor.Magnetometer getMagnetometer() {
         Sensor.ThreeAxisReading magReading = makeReading(controller.getMagX(), controller.getMagY(),
-                        controller.getMagZ());
+                controller.getMagZ());
         return Sensor.Magnetometer.newBuilder().setReading(magReading).build();
     }
 
@@ -139,6 +139,12 @@ public class RemoteConsumer implements Runnable {
             if (!consume || !client.isConnected()) {
                 lock.wait();
             }
+        }
+    }
+
+    public boolean isConsuming() {
+        synchronized (lock) {
+            return consume && client.isConnected();
         }
     }
 

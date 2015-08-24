@@ -72,4 +72,8 @@ public class Master {
         return nodes.values().stream().filter(node -> id.equals(node.getId())).findFirst()
                         .orElse(null);
     }
+
+    public void stop() throws InterruptedException {
+        server.stop();
+    }
 }

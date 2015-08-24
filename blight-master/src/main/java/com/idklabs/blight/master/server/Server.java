@@ -1,23 +1,26 @@
 package com.idklabs.blight.master.server;
 
 import java.net.InetSocketAddress;
-import java.net.SocketAddress;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
 
-import com.idklabs.blight.master.Master;
-import io.netty.channel.Channel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.google.common.base.Predicate;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import com.google.protobuf.Message;
+import com.idklabs.blight.master.Master;
 import com.idklabs.blight.shared.MessageConsumer;
 import com.idklabs.blight.shared.PipelineUtil;
 
 import io.netty.bootstrap.ServerBootstrap;
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
@@ -36,18 +39,19 @@ public class Server implements MessageConsumer<Client> {
     private static final Logger LOGGER = LoggerFactory.getLogger(Server.class);
 
     private final InetSocketAddress socketAddress;
-    private final Map<SocketAddress, Client> clients;
+    private final Set<Client> clients;
     private final ServerBootstrap boot;
     private final Map<Predicate<Message>, BiConsumer<Client, Message>> consumers;
     private final Master master;
     private final NioEventLoopGroup acceptGroup;
     private final NioEventLoopGroup connectGroup;
 
-    private ChannelFuture closeFuture;
+    private final AtomicBoolean bindState;
+    private ChannelFuture bindFuture;
 
     public Server(InetSocketAddress socketAddress, Master master) throws Exception {
         this.master = master;
-        this.clients = Maps.newConcurrentMap();
+        this.clients = Sets.newConcurrentHashSet();
         this.consumers = Maps.newHashMap();
         this.socketAddress = socketAddress;
 
@@ -57,6 +61,7 @@ public class Server implements MessageConsumer<Client> {
         acceptGroup = new NioEventLoopGroup(1, acceptFactory, NioUdtProvider.BYTE_PROVIDER);
         connectGroup = new NioEventLoopGroup(1, connectFactory, NioUdtProvider.BYTE_PROVIDER);
         boot = new ServerBootstrap();
+        bindState = new AtomicBoolean();
 
         boot.group(acceptGroup, connectGroup).channelFactory(NioUdtProvider.BYTE_ACCEPTOR)
                         .option(ChannelOption.SO_BACKLOG, 10)
@@ -80,23 +85,58 @@ public class Server implements MessageConsumer<Client> {
     }
 
     public void accept() throws Exception {
-        if (closeFuture != null && !closeFuture.isDone()) {
-            throw new IllegalStateException("Already started");
+        synchronized (bindState) {
+            if (bindState.get()) {
+                throw new IllegalStateException("Already started");
+            }
+
+            bindState.set(true);
+            try {
+                bindFuture = boot.bind(socketAddress.getPort()).sync();
+            } catch (Exception e) {
+                bindState.set(false);
+            } finally {
+                bindState.notifyAll();
+            }
         }
-        final ChannelFuture future = boot.bind(socketAddress.getPort()).sync();
-        closeFuture = future.channel().closeFuture();
+    }
+
+    public void stop() throws InterruptedException {
+        synchronized (bindState) {
+            if (bindState.get()) {
+                LOGGER.info("Starting shutdown of server");
+
+                if (bindFuture == null) {
+                    LOGGER.info("Waiting for server to settle");
+                    bindState.wait();
+                }
+
+                bindFuture.channel().close().awaitUninterruptibly();
+                acceptGroup.shutdownGracefully();
+                connectGroup.shutdownGracefully();
+
+                bindFuture.channel().closeFuture().sync();
+
+                // Wait for UDT native to stop
+                Thread.sleep(TimeUnit.SECONDS.toMillis(5));
+            }
+        }
     }
 
     protected void addClient(Client client) {
         master.addClient(client);
+        clients.add(client);
     }
 
     protected void removeClient(Client client) {
         master.removeClient(client);
+        clients.remove(client);
     }
 
     @Override
     public void addConsumer(Predicate<Message> predicate, BiConsumer<Client, Message> consumer) {
         consumers.put(predicate, consumer);
+        clients.stream().map(Client::getHandler)
+                        .forEach(clientHandler -> clientHandler.addConsumer(predicate, consumer));
     }
 }

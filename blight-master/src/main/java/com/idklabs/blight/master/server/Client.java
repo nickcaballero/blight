@@ -27,6 +27,10 @@ public class Client {
         }
     }
 
+    public ClientHandler getHandler() {
+        return handler;
+    }
+
     @Override
     public String toString() {
         return getAddress().toString();

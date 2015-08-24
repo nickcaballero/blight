@@ -1,7 +1,5 @@
 package com.idklabs.blight.master.server;
 
-import java.net.SocketAddress;
-
 import com.idklabs.blight.shared.MessageHandler;
 import io.netty.channel.ChannelHandlerContext;
 

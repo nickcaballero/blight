@@ -3,17 +3,19 @@ package com.idklabs.blight.node;
 import static org.mockito.Matchers.any;
 import static org.mockito.Matchers.anyInt;
 import static org.mockito.Mockito.*;
-import static org.mockito.Mockito.spy;
 
 import java.io.IOException;
 
-import com.idklabs.blight.node.client.impl.Client;
 import org.junit.Before;
 import org.junit.runner.RunWith;
 import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import com.idklabs.blight.node.client.impl.Client;
+import com.idklabs.blight.node.gyro.AttitudeController;
 import com.idklabs.blight.node.gyro.device.BarometerDevice;
 import com.idklabs.blight.node.gyro.device.axis.AccelerometerDevice;
 import com.idklabs.blight.node.gyro.device.axis.GyroDevice;
@@ -24,8 +26,6 @@ import com.pi4j.jni.I2C;
 import com.pi4j.util.NativeLibraryLoader;
 import com.pi4j.wiringpi.Gpio;
 import com.pi4j.wiringpi.SoftPwm;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Created by nick.caballero on 8/20/15.
@@ -41,7 +41,8 @@ public abstract class AbstractNodeTest {
     protected GyroDevice gyroDevice;
     protected AccelerometerDevice accelerometerDevice;
     protected LedController ledController;
-    private Client client;
+    protected Client client;
+    protected AttitudeController attitudeController;
 
     @Before
     public void setUp() throws Exception {
@@ -66,6 +67,9 @@ public abstract class AbstractNodeTest {
 
         ledController = getLedController();
         doReturn(ledController).when(nodeFactory).getLedController();
+
+        attitudeController = getAttitudeController();
+        doReturn(attitudeController).when(nodeFactory).getAttitudeController();
 
         client = getClient();
         doReturn(client).when(nodeFactory).getClient();
@@ -95,5 +99,11 @@ public abstract class AbstractNodeTest {
         doReturn(defaultValue).when(device).read(any(byte[].class), anyInt(), anyInt());
         doReturn(defaultValue).when(device).read(anyInt(), any(byte[].class), anyInt(), anyInt());
         return device;
+    }
+
+    public AttitudeController getAttitudeController() throws IOException {
+        AttitudeController attitudeController = new AttitudeController(gyroDevice, barometerDevice,
+                        accelerometerDevice, magnetometerDevice);
+        return spy(attitudeController);
     }
 }

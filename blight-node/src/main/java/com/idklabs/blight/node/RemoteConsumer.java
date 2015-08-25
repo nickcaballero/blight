@@ -1,11 +1,12 @@
 package com.idklabs.blight.node;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.idklabs.blight.node.client.NodeClient;
 import com.idklabs.blight.node.client.NodeServer;
 import com.idklabs.blight.node.gyro.AttitudeConsumer;
 import com.idklabs.blight.node.gyro.AttitudeController;
@@ -24,14 +25,16 @@ public class RemoteConsumer implements Runnable {
     private final AttitudeController controller;
 
     private final AttitudeConsumer attitudeConsumer;
-    private final NodeClient client;
     private final Object lock;
-    private ConsumeRequest request;
+    private final Consumer<Consume.Response> client;
+
+    private volatile List<Type> consumptionTypes;
+    private volatile ConsumeRequest request;
+
     private boolean consume;
-    private List<Type> consumptionTypes;
 
     public RemoteConsumer(AttitudeController controller, AttitudeConsumer attitudeConsumer,
-                    NodeClient client) {
+                    Consumer<Consume.Response> client) {
         this.controller = controller;
         this.attitudeConsumer = attitudeConsumer;
         this.client = client;
@@ -42,9 +45,17 @@ public class RemoteConsumer implements Runnable {
     public void run() {
         while (!Thread.interrupted()) {
             try {
-                waitForClient();
+                synchronized (lock) {
+                    while (!consume) {
+                        lock.wait();
+                    }
+                }
+
                 sendResponse();
-                Thread.sleep(request.getRate());
+
+                if (request != null) {
+                    Thread.sleep(request.getRate());
+                }
             } catch (InterruptedException e) {
                 //
             } catch (Exception e) {
@@ -54,9 +65,9 @@ public class RemoteConsumer implements Runnable {
     }
 
     private void sendResponse() throws Exception {
-        if(!consumptionTypes.isEmpty()) {
+        if (!consumptionTypes.isEmpty()) {
             Consume.Response reading = makeResponse();
-            client.send(reading);
+            client.accept(reading);
         }
     }
 
@@ -114,7 +125,7 @@ public class RemoteConsumer implements Runnable {
 
     private Sensor.Magnetometer getMagnetometer() {
         Sensor.ThreeAxisReading magReading = makeReading(controller.getMagX(), controller.getMagY(),
-                controller.getMagZ());
+                        controller.getMagZ());
         return Sensor.Magnetometer.newBuilder().setReading(magReading).build();
     }
 
@@ -134,30 +145,34 @@ public class RemoteConsumer implements Runnable {
         return Sensor.ThreeAxisReading.newBuilder().setX(x).setY(y).setZ(z).build();
     }
 
-    private void waitForClient() throws Exception {
+    public boolean isConsuming() {
         synchronized (lock) {
-            if (!consume || !client.isConnected()) {
-                lock.wait();
-            }
+            return consume;
         }
     }
 
-    public boolean isConsuming() {
+    public void stopConsuming() {
         synchronized (lock) {
-            return consume && client.isConnected();
+            syncStopConsuming();
         }
+    }
+
+    protected void syncStopConsuming() {
+        consume = false;
+        consumptionTypes = Collections.emptyList();
+        if (request != null) {
+            attitudeConsumer.removeRequest(request);
+            request = null;
+        }
+        lock.notifyAll();
     }
 
     public void handleMessage(NodeServer server, Consume.Request message) {
         synchronized (lock) {
-            if ((message.getRate() == 0 || message.getTypesCount() == 0) && consume) {
-                consume = false;
-                consumptionTypes = null;
-                if(request != null) {
-                    attitudeConsumer.removeRequest(request);
-                    request = null;
+            if (message.getRate() == 0 || message.getTypesCount() == 0) {
+                if (consume) {
+                    syncStopConsuming();
                 }
-                lock.notifyAll();
             } else if (isNewRequest(message)) {
                 consume = true;
                 consumptionTypes = message.getTypesList();

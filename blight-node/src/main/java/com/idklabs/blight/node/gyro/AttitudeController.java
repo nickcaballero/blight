@@ -22,6 +22,7 @@ public class AttitudeController {
     private final GyroDevice gyroDevice;
     private final BarometerDevice barometerDevice;
     private final AccelerometerDevice accelerometerDevice;
+    private final Axis earthAxis;
     private final MagnetometerDevice magnetometerDevice;
 
     private double gyroX;
@@ -40,12 +41,13 @@ public class AttitudeController {
     private double yaw;
 
     public AttitudeController(GyroDevice gyroDevice, BarometerDevice barometerDevice,
-                    AccelerometerDevice accelerometerDevice, MagnetometerDevice magnetometerDevice)
-                                    throws IOException {
+                              AccelerometerDevice accelerometerDevice, MagnetometerDevice magnetometerDevice, Axis earthAxis)
+            throws IOException {
         this.gyroDevice = gyroDevice;
         this.barometerDevice = barometerDevice;
         this.accelerometerDevice = accelerometerDevice;
         this.magnetometerDevice = magnetometerDevice;
+        this.earthAxis = earthAxis;
     }
 
     private double getSeaLevel() {
@@ -63,10 +65,7 @@ public class AttitudeController {
         accY = accelerometerDevice.getY();
         accZ = accelerometerDevice.getZ();
 
-        magnetometerDevice.read();
-        magX = magnetometerDevice.getX();
-        magY = magnetometerDevice.getY();
-        magZ = magnetometerDevice.getZ();
+        calculateMagnetometer();
 
         temperature = barometerDevice.readTemperature();
         altitude = barometerDevice.readAltitude(getSeaLevel());
@@ -74,28 +73,93 @@ public class AttitudeController {
         calculateAttitude();
     }
 
+    private void calculateMagnetometer() throws IOException {
+        magnetometerDevice.read();
+        magX = magnetometerDevice.getX();
+        magY = magnetometerDevice.getY();
+        magZ = magnetometerDevice.getZ();
+
+        double _accX, _accY, _accZ, _magX, _magY, _magZ;
+        switch (earthAxis) {
+            case X:
+                _accX = accY;
+                _accY = accZ;
+                _accZ = accX;
+                _magX = magY;
+                _magY = magZ;
+                _magZ = magX;
+                break;
+            case Y:
+                _accX = accZ;
+                _accY = accX;
+                _accZ = accY;
+                _magX = magZ;
+                _magY = magX;
+                _magZ = magY;
+                break;
+            default:
+                _accX = accX;
+                _accY = accY;
+                _accZ = accZ;
+                _magX = magX;
+                _magY = magY;
+                _magZ = magZ;
+                break;
+        }
+
+        double roll = lateralAxis(_accY, _accX, _accY);
+        double pitch = lateralAxis(_accX, _accY, _accZ);
+
+        double sinPitch = sin(pitch);
+        double cosRoll = cos(roll);
+        _magX = _magX * cosRoll + _magZ * sinPitch;
+        _magY = _magX * sin(roll) * sinPitch + _magY * cosRoll
+                - _magZ * sin(roll) * cos(pitch);
+
+        switch (earthAxis) {
+            case X:
+                magY = _magX;
+                magZ = _magY;
+                break;
+            case Y:
+                magZ = _magX;
+                magX = _magY;
+                break;
+            default:
+                magX = _magX;
+                magY = _magY;
+                break;
+        }
+    }
+
     /**
      * Based on https://github.com/adafruit/Adafruit_10DOF/blob/master/Adafruit_10DOF.cpp
      */
     private void calculateAttitude() {
-        double roll = atan2(accY, accZ);
+        double roll = lateralAxis(accY, accX, accZ);
+        double pitch = lateralAxis(accX, accY, accZ);
 
-        double pitch;
-        if (accY * sin(roll) + accY * cos(roll) == 0) {
-            pitch = accX > 0 ? (PI / 2) : (-PI / 2);
-        } else {
-            pitch = Math.atan(-accX / (accY * sin(roll) //
-                            + accZ * cos(roll)));
+
+        double yaw;
+        switch (earthAxis) {
+            case X:
+                yaw = atan2(magZ, magY);
+                break;
+            case Y:
+                yaw = atan2(magX, magZ);
+                break;
+            default:
+                yaw = atan2(magY, magX);
+                break;
         }
-
-        double yaw = atan2(magZ * sin(roll) - magY * cos(roll),
-                        magX * cos(pitch) //
-                                        + magY * sin(pitch) * sin(roll) //
-                                        + magZ * sin(pitch) * cos(roll));
 
         this.roll = toDegrees(roll);
         this.pitch = toDegrees(pitch);
         this.yaw = toDegrees(yaw);
+    }
+
+    private double lateralAxis(double a, double b, double c) {
+        return atan2(a, sqrt(pow(b, 2) + pow(c, 2)));
     }
 
     public double getGyroX() {

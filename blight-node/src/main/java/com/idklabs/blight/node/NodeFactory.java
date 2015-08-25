@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import com.idklabs.blight.node.client.impl.Client;
 import com.idklabs.blight.node.gyro.AttitudeController;
+import com.idklabs.blight.node.gyro.Axis;
 import com.idklabs.blight.node.gyro.device.BarometerDevice;
 import com.idklabs.blight.node.gyro.device.axis.AccelerometerDevice;
 import com.idklabs.blight.node.gyro.device.axis.GyroDevice;
@@ -16,9 +17,11 @@ import com.pi4j.io.i2c.I2CBus;
 public class NodeFactory {
 
     protected final I2CBus bus;
+    private final Axis earthAxis;
 
-    public NodeFactory(I2CBus bus) throws Exception {
+    public NodeFactory(I2CBus bus, Axis earthAxis) throws Exception {
         this.bus = bus;
+        this.earthAxis = earthAxis;
     }
 
     public Node getNode() throws Exception {
@@ -58,6 +61,10 @@ public class NodeFactory {
         AccelerometerDevice accelerometerDevice = getAccelerometerDevice();
         MagnetometerDevice magnetometerDevice = getMagnetometerDevice();
         return new AttitudeController(gyroDevice, barometerDevice, accelerometerDevice,
-                        magnetometerDevice);
+                        magnetometerDevice, getEarthAxis());
+    }
+
+    protected Axis getEarthAxis() {
+        return earthAxis;
     }
 }

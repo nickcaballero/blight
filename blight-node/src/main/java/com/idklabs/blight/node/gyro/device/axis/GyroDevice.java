@@ -27,13 +27,8 @@ public class GyroDevice extends BaseAxisDrivenDevice {
     @Override
     public void read() throws IOException {
         super.read();
-        x *= SENSITIVITY_DPS_TO_RADS;
-        y *= SENSITIVITY_DPS_TO_RADS;
-        z *= SENSITIVITY_DPS_TO_RADS;
-    }
-
-    @Override
-    protected long readIntFromBuffer(int offset) {
-        return buffer[offset] | (buffer[offset + 1] << 8);
+        x = readLoHiFromBuffer(0) * SENSITIVITY_DPS_TO_RADS;
+        y = readLoHiFromBuffer(0) * SENSITIVITY_DPS_TO_RADS;
+        z = readLoHiFromBuffer(0) * SENSITIVITY_DPS_TO_RADS;
     }
 }

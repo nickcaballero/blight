@@ -1,6 +1,8 @@
 package com.idklabs.blight.integration;
 
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.ServerSocket;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
@@ -17,7 +19,6 @@ import org.mockito.Mockito;
 import com.google.common.collect.Iterables;
 import com.google.common.util.concurrent.AbstractFuture;
 import com.idklabs.blight.master.Master;
-import com.idklabs.blight.master.MasterConfiguration;
 import com.idklabs.blight.master.Node;
 import com.idklabs.blight.node.AbstractNodeTest;
 import com.idklabs.blight.node.client.impl.Client;
@@ -36,7 +37,11 @@ public class AbstractIntegrationTest extends AbstractNodeTest {
     public void setUp() throws Exception {
         super.setUp();
 
-        serverAddress = new MasterConfiguration().getServerAddress();
+        ServerSocket tempSocket = new ServerSocket(0);
+        serverAddress = new InetSocketAddress(InetAddress.getLocalHost(),
+                        tempSocket.getLocalPort());
+        tempSocket.close();
+
         master = new Master(serverAddress);
     }
 

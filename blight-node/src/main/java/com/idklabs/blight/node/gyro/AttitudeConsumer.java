@@ -64,4 +64,9 @@ public class AttitudeConsumer extends ConsumeRequestHandler<ConsumeRequest>imple
             return consumptionRate.get() > 0;
         }
     }
+
+    public void stopConsuming() {
+        requests.clear();
+        handleRequestUpdate();
+    }
 }

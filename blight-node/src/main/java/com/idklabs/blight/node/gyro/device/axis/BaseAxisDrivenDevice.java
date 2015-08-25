@@ -36,14 +36,16 @@ public abstract class BaseAxisDrivenDevice extends BaseI2CDevice {
         return z;
     }
 
-    protected abstract long readIntFromBuffer(int offset);
-
     public void read() throws IOException {
         device.write(readCommand);
         device.read(buffer, 0, 6);
+    }
 
-        x = readIntFromBuffer(0);
-        y = readIntFromBuffer(2);
-        z = readIntFromBuffer(4);
+    protected long readLoHiFromBuffer(int offset) {
+        return 0xFF & buffer[offset] | buffer[offset + 1] << 8;
+    }
+
+    protected long readHiLoFromBuffer(int offset) {
+        return buffer[offset] << 8 | 0xFF & buffer[offset + 1];
     }
 }

@@ -9,34 +9,19 @@ import com.pi4j.io.i2c.I2CBus;
  */
 public class MagnetometerDevice extends BaseAxisDrivenDevice {
 
-    public static final byte ADDRESS = 0x3C >> 1;
-
-    private static final byte GAIN = 0x20;
-    private static final int LSB_XY = 1100;
-    private static final int LSB_Z = 980;
-    private static final int GAUSS_TO_MICRO_TESLA = 100;
+    public static final byte ADDRESS = 0x1E;
 
     public MagnetometerDevice(I2CBus bus) throws IOException {
-        super(bus, ADDRESS, (byte) 0x05);
+        super(bus, ADDRESS, (byte) 0x03);
         device.write(0x02, (byte) 0x00);
-        device.write(0x01, (byte) ((GAIN & 0x07) << 2));
+        device.write(0x01, (byte) 0x20);
     }
 
     @Override
     public void read() throws IOException {
-        int value = device.read(0x09);
-        if ((value & 0x1) == 0) {
-            return;
-        }
-
         super.read();
-        x = x / LSB_XY * GAUSS_TO_MICRO_TESLA;
-        y = y / LSB_XY * GAUSS_TO_MICRO_TESLA;
-        z = z / LSB_Z * GAUSS_TO_MICRO_TESLA;
-    }
-
-    @Override
-    protected long readIntFromBuffer(int offset) {
-        return buffer[offset] | buffer[offset + 1] << 8;
+        x = readHiLoFromBuffer(0);
+        z = readHiLoFromBuffer(2);
+        y = readHiLoFromBuffer(4);
     }
 }

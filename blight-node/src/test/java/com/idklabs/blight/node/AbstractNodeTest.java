@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 
 import com.idklabs.blight.node.client.impl.Client;
 import com.idklabs.blight.node.gyro.AttitudeController;
+import com.idklabs.blight.node.gyro.Axis;
 import com.idklabs.blight.node.gyro.device.BarometerDevice;
 import com.idklabs.blight.node.gyro.device.axis.AccelerometerDevice;
 import com.idklabs.blight.node.gyro.device.axis.GyroDevice;
@@ -33,6 +34,8 @@ import com.pi4j.wiringpi.SoftPwm;
 @RunWith(PowerMockRunner.class)
 @PrepareForTest({NativeLibraryLoader.class, SoftPwm.class, Gpio.class, I2C.class})
 public abstract class AbstractNodeTest {
+
+    private final Axis earthAxis = Axis.Z;
 
     protected Logger logger;
     protected Node node;
@@ -59,7 +62,7 @@ public abstract class AbstractNodeTest {
         gyroDevice = spy(new GyroDevice(bus));
         magnetometerDevice = spy(new MagnetometerDevice(bus));
 
-        NodeFactory nodeFactory = spy(new NodeFactory(bus));
+        NodeFactory nodeFactory = spy(new NodeFactory(bus, earthAxis));
         doReturn(barometerDevice).when(nodeFactory).getBarometerDevice();
         doReturn(accelerometerDevice).when(nodeFactory).getAccelerometerDevice();
         doReturn(gyroDevice).when(nodeFactory).getGyroDevice();
@@ -103,7 +106,7 @@ public abstract class AbstractNodeTest {
 
     public AttitudeController getAttitudeController() throws IOException {
         AttitudeController attitudeController = new AttitudeController(gyroDevice, barometerDevice,
-                        accelerometerDevice, magnetometerDevice);
+                        accelerometerDevice, magnetometerDevice, earthAxis);
         return spy(attitudeController);
     }
 }

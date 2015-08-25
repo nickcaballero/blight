@@ -40,14 +40,24 @@ public class Node {
 
         this.attitudeConsumer = configureAttitudeConsumer();
         this.remoteConsumer = configureRemoteConsumer(attitudeConsumer);
+
+        client.subscribe(state -> {
+            switch (state.getState()) {
+                case DISCONNECTED:
+                    remoteConsumer.stopConsuming();
+                    attitudeConsumer.stopConsuming();
+                    break;
+            }
+        });
     }
 
     private RemoteConsumer configureRemoteConsumer(AttitudeConsumer attitudeConsumer) {
         RemoteConsumer remoteConsumer =
-                        new RemoteConsumer(attitudeController, attitudeConsumer, client);
+                new RemoteConsumer(attitudeController, attitudeConsumer, client::send);
         remoteConsumerThread = new Thread(remoteConsumer, "Remote Consumer");
         remoteConsumerThread.setDaemon(true);
         remoteConsumerThread.start();
+
         client.addConsumer(Consume.Request.class, remoteConsumer::handleMessage);
         return remoteConsumer;
     }

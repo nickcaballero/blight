@@ -1,17 +1,16 @@
 package com.idklabs.blight.node.client.impl;
 
 import java.net.InetSocketAddress;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Future;
 import java.util.concurrent.ThreadFactory;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 import com.google.common.base.Predicate;
-import com.google.common.util.concurrent.AbstractFuture;
-import com.google.common.util.concurrent.Futures;
+import com.google.common.eventbus.EventBus;
+import com.google.common.eventbus.Subscribe;
 import com.google.protobuf.Message;
+import com.idklabs.blight.node.client.ConnectionState;
 import com.idklabs.blight.node.client.NodeClient;
 import com.idklabs.blight.node.client.NodeServer;
 import com.idklabs.blight.shared.PipelineUtil;
@@ -33,23 +32,22 @@ import io.netty.util.concurrent.DefaultThreadFactory;
  */
 public class Client implements NodeClient {
 
-    private final Object connectionLock;
     private boolean connecting;
-    private boolean connected;
+    private final AtomicBoolean connectionState;
+    private final EventBus eventBus;
 
     private final Bootstrap boot;
     private final Handler handler;
-    private Future<Boolean> disconnectFuture;
     private final NioEventLoopGroup connectGroup;
 
     public Client() throws Exception {
-        this.connectionLock = new Object();
-
         final ThreadFactory connectFactory = new DefaultThreadFactory("client-connect");
 
         connectGroup = new NioEventLoopGroup(1, connectFactory, NioUdtProvider.BYTE_PROVIDER);
         handler = new Handler();
         boot = new Bootstrap();
+        connectionState = new AtomicBoolean(false);
+        eventBus = new EventBus("client");
 
         boot.group(connectGroup).channelFactory(NioUdtProvider.BYTE_CONNECTOR);
         boot.handler(new ChannelInitializer<Channel>() {
@@ -68,57 +66,60 @@ public class Client implements NodeClient {
     }
 
     @Override
-    public void connect(InetSocketAddress serverAddress) throws Exception {
-        synchronized (connectionLock) {
+    public void connect(InetSocketAddress serverAddress) {
+        synchronized (connectionState) {
             if (connecting || isConnected()) {
                 throw new IllegalStateException("Already connected");
             }
             connecting = true;
+            eventBus.post(new ConnectionState(ConnectionState.State.CONNECTING));
         }
 
         ChannelFuture channelFuture = boot.connect(serverAddress);
         channelFuture.addListener(f -> {
-            synchronized (connectionLock) {
+            synchronized (connectionState) {
                 connecting = false;
-                connected = f.isSuccess();
-                disconnectFuture = new DisconnectFuture();
-                connectionLock.notifyAll();
+                connectionState.set(channelFuture.isSuccess());
+                connectionState.notifyAll();
+                eventBus.post(new ConnectionState(ConnectionState.State.CONNECTED));
             }
         });
-        channelFuture.sync();
+
+        try {
+            channelFuture.sync();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to connect", e);
+        }
 
         ChannelFuture closeFuture = channelFuture.channel().closeFuture();
         closeFuture.addListener(f -> {
-            synchronized (connectionLock) {
+            synchronized (connectionState) {
                 connecting = false;
-                connected = false;
-                disconnectFuture = Futures.immediateFuture(true);
-                connectionLock.notifyAll();
+                connectionState.set(false);
+                connectionState.notifyAll();
+                eventBus.post(new ConnectionState(ConnectionState.State.DISCONNECTED));
             }
         });
     }
 
     @Override
     public boolean isConnected() {
-        return connected;
+        synchronized (connectionState) {
+            return connectionState.get();
+        }
     }
 
     @Override
-    public Future<Boolean> disconnectFuture() {
-        return disconnectFuture;
-    }
-
-    @Override
-    public boolean isConnecting() {
-        return connecting;
-    }
-
-    @Override
-    public void send(Message message) throws Exception {
+    public void send(Message message) {
         if (!isConnected()) {
             throw new IllegalStateException("Not connected");
         }
-        handler.write(message);
+
+        try {
+            handler.write(message);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to write message", e);
+        }
     }
 
     @Override
@@ -127,27 +128,13 @@ public class Client implements NodeClient {
         handler.addConsumer(predicate, consumer);
     }
 
-    private class DisconnectFuture extends AbstractFuture<Boolean> {
-
-        @Override
-        public Boolean get() throws InterruptedException, ExecutionException {
-            synchronized (connectionLock) {
-                while (connected) {
-                    connectionLock.wait();
-                }
+    @Override
+    public void subscribe(Consumer<ConnectionState> consumer) {
+        eventBus.register(new Object() {
+            @Subscribe
+            public void consume(ConnectionState state) {
+                consumer.accept(state);
             }
-            return true;
-        }
-
-        @Override
-        public Boolean get(long timeout, TimeUnit unit)
-                        throws InterruptedException, TimeoutException, ExecutionException {
-            synchronized (connectionLock) {
-                while (connected) {
-                    connectionLock.wait(unit.toMillis(timeout));
-                }
-            }
-            return true;
-        }
+        });
     }
 }

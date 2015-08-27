@@ -4,9 +4,6 @@ import static java.lang.Math.*;
 
 import java.io.IOException;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.idklabs.blight.node.gyro.device.BarometerDevice;
 import com.idklabs.blight.node.gyro.device.axis.AccelerometerDevice;
 import com.idklabs.blight.node.gyro.device.axis.GyroDevice;
@@ -16,8 +13,6 @@ import com.idklabs.blight.node.gyro.device.axis.MagnetometerDevice;
  * Created by nick.caballero on 8/21/15.
  */
 public class AttitudeController {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(AttitudeController.class);
 
     private final GyroDevice gyroDevice;
     private final BarometerDevice barometerDevice;
@@ -107,7 +102,7 @@ public class AttitudeController {
                 break;
         }
 
-        double roll = lateralAxis(_accY, _accX, _accY);
+        double roll = lateralAxis(_accY, _accX, _accZ);
         double pitch = lateralAxis(_accX, _accY, _accZ);
 
         double cosRoll = cos(roll);
@@ -159,12 +154,12 @@ public class AttitudeController {
         this.yaw = toDegrees(yaw);
     }
 
-    private double lateralAxis(double a, double b, double c) {
-        return lateralAxis(a, b, c, 1);
+    private double lateralAxis(double y, double x1, double x2) {
+        return lateralAxis(y, x1, x2, 1);
     }
 
-    private double lateralAxis(double a, double b, double c, double d) {
-        return atan2(a, d * sqrt(pow(b, 2) + pow(c, 2)));
+    private double lateralAxis(double y, double x1, double x2, double bias) {
+        return atan2(y, bias * sqrt(pow(x1, 2) + pow(x2, 2)));
     }
 
     public double getGyroX() {

@@ -16,8 +16,8 @@ public abstract class BaseI2CDevice {
         this.device = bus.getDevice(address);
     }
 
-    protected int readSignedFromBytes(byte msb, byte lsb) {
-        return 0xFF & msb | lsb << 8;
+    protected short readSignedFromBytes(byte msb, byte lsb) {
+        return (short) (msb & 0xFF | lsb << 8);
     }
 
     protected int readUnsignedFromBytes(byte msb, byte lsb) {

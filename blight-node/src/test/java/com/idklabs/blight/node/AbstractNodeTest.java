@@ -57,7 +57,7 @@ public abstract class AbstractNodeTest {
         PowerMockito.mockStatic(I2C.class);
 
         I2CBus bus = mockI2CBus();
-        barometerDevice = spy(new BarometerDevice(bus));
+        barometerDevice = mockBarometerDevice(bus);
         accelerometerDevice = spy(new AccelerometerDevice(bus));
         gyroDevice = spy(new GyroDevice(bus));
         magnetometerDevice = spy(new MagnetometerDevice(bus));
@@ -78,6 +78,10 @@ public abstract class AbstractNodeTest {
         doReturn(client).when(nodeFactory).getClient();
 
         node = nodeFactory.getNode();
+    }
+
+    protected BarometerDevice mockBarometerDevice(I2CBus bus) throws Exception {
+        return spy(new BarometerDevice(bus, BarometerDevice.Mode.ULTRA_LOW_POWER));
     }
 
     protected Client getClient() throws Exception {

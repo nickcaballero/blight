@@ -48,7 +48,7 @@ public class NodeFactory {
     }
 
     protected BarometerDevice getBarometerDevice() throws IOException {
-        return new BarometerDevice(bus);
+        return new BarometerDevice(bus, BarometerDevice.Mode.NORMAL);
     }
 
     protected GyroDevice getGyroDevice() throws IOException {

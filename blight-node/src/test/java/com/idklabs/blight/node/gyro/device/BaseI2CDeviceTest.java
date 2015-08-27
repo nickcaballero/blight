@@ -17,18 +17,32 @@ public class BaseI2CDeviceTest {
 
     private BaseI2CDevice baseI2CDevice;
 
-
     @Before
     public void setUp() throws Exception {
         baseI2CDevice = new BaseI2CDevice(Mockito.mock(I2CBus.class), 0) {
-
         };
     }
 
     @Test
-    public void testEndianness() throws Exception {
-        int numBig = baseI2CDevice.readSignedFromBytes((byte) 0x0a, (byte) 0x0b);
-        int numLittle = baseI2CDevice.readSignedFromBytes((byte) 0x0a, (byte) 0x0b);
-        assertEquals(numBig, numLittle);
+    public void testSignedEndianness() throws Exception {
+        int test = 32767;
+        byte msb = (byte) (test & 0xFF);
+        byte lsb = (byte) ((test >> 8) & 0xFF);
+
+        int result = baseI2CDevice.readSignedFromBytes(msb, lsb);
+        assertEquals(test, result);
+    }
+
+    @Test
+    public void testUnsignedEndianness() throws Exception {
+        int test = 65535;
+        byte msb = (byte) (test & 0xFF);
+        byte lsb = (byte) ((test >> 8) & 0xFF);
+
+        int unsignedResult = baseI2CDevice.readUnsignedFromBytes(msb, lsb);
+        short signedResult = baseI2CDevice.readSignedFromBytes(msb, lsb);
+        assertNotEquals(signedResult, unsignedResult);
+        assertEquals(test, unsignedResult);
+
     }
 }

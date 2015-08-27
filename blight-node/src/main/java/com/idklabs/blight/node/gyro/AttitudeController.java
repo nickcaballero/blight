@@ -41,8 +41,8 @@ public class AttitudeController {
     private double yaw;
 
     public AttitudeController(GyroDevice gyroDevice, BarometerDevice barometerDevice,
-                              AccelerometerDevice accelerometerDevice, MagnetometerDevice magnetometerDevice, Axis earthAxis)
-            throws IOException {
+                    AccelerometerDevice accelerometerDevice, MagnetometerDevice magnetometerDevice,
+                    Axis earthAxis) throws IOException {
         this.gyroDevice = gyroDevice;
         this.barometerDevice = barometerDevice;
         this.accelerometerDevice = accelerometerDevice;
@@ -110,11 +110,12 @@ public class AttitudeController {
         double roll = lateralAxis(_accY, _accX, _accY);
         double pitch = lateralAxis(_accX, _accY, _accZ);
 
-        double sinPitch = sin(pitch);
         double cosRoll = cos(roll);
-        _magX = _magX * cosRoll + _magZ * sinPitch;
-        _magY = _magX * sin(roll) * sinPitch + _magY * cosRoll
-                - _magZ * sin(roll) * cos(pitch);
+        double sinRoll = sin(roll);
+        double cosPitch = cos(-1 * pitch);
+        double sinPitch = sin(-1 * pitch);
+        _magX = _magX * cosPitch + _magZ * sinPitch;
+        _magY = _magX * sinRoll * sinPitch + _magY * cosRoll - _magZ * sinRoll * cosPitch;
 
         switch (earthAxis) {
             case X:
@@ -137,7 +138,7 @@ public class AttitudeController {
      */
     private void calculateAttitude() {
         double roll = lateralAxis(accY, accX, accZ);
-        double pitch = lateralAxis(accX, accY, accZ);
+        double pitch = lateralAxis(accX, accY, accZ, accZ >= 0 ? 1 : -1);
 
 
         double yaw;
@@ -159,7 +160,11 @@ public class AttitudeController {
     }
 
     private double lateralAxis(double a, double b, double c) {
-        return atan2(a, sqrt(pow(b, 2) + pow(c, 2)));
+        return lateralAxis(a, b, c, 1);
+    }
+
+    private double lateralAxis(double a, double b, double c, double d) {
+        return atan2(a, d * sqrt(pow(b, 2) + pow(c, 2)));
     }
 
     public double getGyroX() {

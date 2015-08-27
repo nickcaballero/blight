@@ -41,11 +41,11 @@ public abstract class BaseAxisDrivenDevice extends BaseI2CDevice {
         device.read(buffer, 0, 6);
     }
 
-    protected long readLoHiFromBuffer(int offset) {
-        return 0xFF & buffer[offset] | buffer[offset + 1] << 8;
+    protected long readBigEndianFromBuffer(int offset) {
+        return readSignedFromBytes(buffer[offset], buffer[offset + 1]);
     }
 
-    protected long readHiLoFromBuffer(int offset) {
-        return buffer[offset] << 8 | 0xFF & buffer[offset + 1];
+    protected long readLittleEndianFromBuffer(int offset) {
+        return readSignedFromBytes(buffer[offset + 1], buffer[offset]);
     }
 }

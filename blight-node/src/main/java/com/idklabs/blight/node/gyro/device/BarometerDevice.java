@@ -7,7 +7,11 @@ import com.pi4j.io.i2c.I2CBus;
 /**
  * Created by nick.caballero on 8/21/15.
  *
- * Based on https://github.com/adafruit/Adafruit_BMP085_Unified/blob/master/Adafruit_BMP085_U.cpp
+ * Based on:
+ * <ul>
+ *     <li>https://github.com/adafruit/Adafruit_BMP085_Unified/blob/master/Adafruit_BMP085_U.cpp</li>
+ *     <li>https://github.com/adafruit/Adafruit_Python_BMP/blob/master/Adafruit_BMP/BMP085.py</li>
+ * </ul>
  */
 public class BarometerDevice extends BaseI2CDevice {
 
@@ -33,17 +37,17 @@ public class BarometerDevice extends BaseI2CDevice {
         super(bus, ADDRESS);
 
         int register = 0xA8;
-        CAL_AC1 = readInt((register += 2));
-        CAL_AC2 = readInt((register += 2));
-        CAL_AC3 = readInt((register += 2));
-        CAL_AC4 = readInt((register += 2));
-        CAL_AC5 = readInt((register += 2));
-        CAL_AC6 = readInt((register += 2));
-        CAL_B1 = readInt((register += 2));
-        CAL_B2 = readInt((register += 2));
-        CAL_MB = readInt((register += 2));
-        CAL_MC = readInt((register += 2));
-        CAL_MD = readInt(register);
+        CAL_AC1 = readSignedInt((register += 2));
+        CAL_AC2 = readSignedInt((register += 2));
+        CAL_AC3 = readSignedInt((register += 2));
+        CAL_AC4 = readUnsignedInt((register += 2));
+        CAL_AC5 = readUnsignedInt((register += 2));
+        CAL_AC6 = readUnsignedInt((register += 2));
+        CAL_B1 = readSignedInt((register += 2));
+        CAL_B2 = readSignedInt((register += 2));
+        CAL_MB = readSignedInt((register += 2));
+        CAL_MC = readSignedInt((register += 2));
+        CAL_MD = readSignedInt(register);
     }
 
     public double readAltitude(double seaLevel) throws IOException, InterruptedException {
@@ -57,29 +61,30 @@ public class BarometerDevice extends BaseI2CDevice {
         long temperature = compensateTemperature(readRawTemperature());
 
         long b6 = temperature - 4000;
-        long b6SquS12 = (b6 * b6) >> 12;
 
-        long a1 = (CAL_B2 * b6SquS12) >> 11;
-        long a2 = (CAL_AC2 * b6) >> 11;
-        long a3 = (((CAL_AC1 * 4 + a1 + a2) << MODE) + 2) >> 2;
-        long a = (pressure - a3) * (50000 >> MODE);
+        long b56_s1_s12 = (b6 * b6) >> 12;
+        long x1 = (CAL_B2 * b56_s1_s12) >> 11;
+        long x2 = (CAL_AC2 * b6) >> 11;
+        long x3 = x1 + x2;
+        long b3 = (((CAL_AC1 * 4 + x3) << MODE) + 2) / 4;
 
-        long b1 = (CAL_AC3 * b6) >> 13;
-        long b2 = (CAL_B1 * b6SquS12) >> 16;
-        long b3 = (b1 + b2 + 2) >> 2;
-        long b = (CAL_AC4 * (b3 + 32768)) >> 15;
+        x1 = (CAL_AC3 * b6) >> 13;
+        x2 = (CAL_B1 * b56_s1_s12) >> 16;
+        x3 = (x1 + x2 + 2) >> 2;
+        long b4 = (CAL_AC4 * (x3 + 32768)) >> 15;
 
-        long c1;
-        if (a < 0x80000000) {
-            c1 = (a << 1) / b;
+        long b7 = (pressure - b3) * (50000 >> MODE);
+        long p;
+        if (b7 < 0x80000000) {
+            p = (b7 * 2) / b4;
         } else {
-            c1 = (a / b) << 1;
+            p = (b7 / b4) * 2;
         }
 
-        long c2 = c1 >> 8;
-        long c3 = (c2 * c2 * 3038) >> 16;
-        long c4 = (-7357 * c1) >> 16;
-        return c1 + ((c3 + c4 + 3791) >> 4);
+        x1 = (p >> 8) * (p >> 8);
+        x1 = (x1 * 3038) >> 16;
+        x2 = (-7357 * p) >> 16;
+        return p + ((x1 + x2 + 3791) >> 4);
     }
 
     public long readTemperature() throws IOException, InterruptedException {
@@ -95,21 +100,28 @@ public class BarometerDevice extends BaseI2CDevice {
     private long readRawTemperature() throws IOException, InterruptedException {
         device.write(REGISTER_CONTROL, (byte) 0x2E);
         Thread.sleep(5);
-        return readInt(REGISTER_DATA);
+        return readUnsignedInt(REGISTER_DATA);
     }
 
     private long readRawPressure() throws IOException, InterruptedException {
         device.write(REGISTER_CONTROL, (byte) (0x34 + (MODE << 6)));
         Thread.sleep(26);
 
-        long value = readInt(REGISTER_DATA) << 8;
-        value += device.read(REGISTER_DATA + 2);
-        value >>= (8 - MODE);
-        return value;
+        int msb = device.read(REGISTER_DATA);
+        int lsb = device.read(REGISTER_DATA + 1);
+        int xlsb = device.read(REGISTER_DATA + 2);
+        return ((msb << 16) + (lsb << 8) + xlsb) >> (8 - 3);
     }
 
-    private long readInt(int address) throws IOException {
-        long byte1 = device.read(address);
-        return byte1 << 8 | (long) device.read(address);
+    private long readSignedInt(int address) throws IOException {
+        byte lsb = (byte) device.read(address);
+        byte msb = (byte) device.read(address);
+        return readSignedFromBytes(msb, lsb);
+    }
+
+    private long readUnsignedInt(int address) throws IOException {
+        byte lsb = (byte) device.read(address);
+        byte msb = (byte) device.read(address);
+        return readUnsignedFromBytes(msb, lsb);
     }
 }

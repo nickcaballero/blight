@@ -7,7 +7,8 @@ require.config(
             lodash: 'https://cdnjs.cloudflare.com/ajax/libs/lodash.js/3.10.1/lodash.min',
             d3: 'https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.6/d3.min',
             three: 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r71/three.min',
-            colorWheel: 'https://cdn.rawgit.com/jweir/colorwheel/b1f61d6dbad207832a53c6eb3b0d0fbbdd69da95/colorwheel'
+            colorWheel: 'https://cdn.rawgit.com/jweir/colorwheel/b1f61d6dbad207832a53c6eb3b0d0fbbdd69da95/colorwheel',
+            canvasjs: 'https://cdnjs.cloudflare.com/ajax/libs/canvasjs/1.7.0/canvasjs.min'
         },
         shim: {
             colorWheel: {

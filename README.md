@@ -12,6 +12,8 @@ Most device code is based on existing implementations for C++ and Python:
 
 * https://github.com/adafruit/Adafruit_LSM303DLHC/blob/master/Adafruit_LSM303_U.cpp
 * https://github.com/adafruit/Adafruit_L3GD20_U/blob/master/Adafruit_L3GD20_U.cpp
+* https://github.com/adafruit/Adafruit_BMP085_Unified/blob/master/Adafruit_BMP085_U.cpp
+* https://github.com/adafruit/Adafruit_Python_BMP
 * https://github.com/pololu/lsm303-arduino/blob/master/LSM303/LSM303.cpp
 * https://github.com/adafruit/Adafruit-Raspberry-Pi-Python-Code/blob/master/Adafruit_LSM303/Adafruit_LSM303.py
 

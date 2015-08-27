@@ -10,13 +10,15 @@
     <script type="text/javascript"
             src="js/main.js"></script>
     <style type="text/css">
-        div.node {
+        div.charts div {
             display: inline-block;
+            width: 200px;
         }
     </style>
 </head>
 <body>
 <h3>Hello</h3>
+
 <div data-bind="colorWheel: master"></div>
 <button data-bind="click: reload">Reload Nodes</button>
 
@@ -24,6 +26,19 @@
     <span data-bind="text: address"></span>
     <button data-bind="click: $parent.connectToNode">Connect to Node</button>
     <div data-bind="cube: $data"></div>
+
+    <div class="charts">
+        <div data-bind="chart: {data: {
+    roll: roll,
+    pitch: pitch}, samples: 100, width: 200, title: 'attitude'}"></div>
+
+        <!-- ko foreach: ['accelerometer', 'magnetometer'] -->
+        <div data-bind="chart: {data: {
+    X: $parent[$data].x,
+    Y: $parent[$data].y,
+    Z: $parent[$data].z}, samples: 100, width: 200, title: $data}"></div>
+        <!-- /ko -->
+    </div>
 </div>
 </body>
 </html>

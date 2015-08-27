@@ -1,4 +1,4 @@
-require(['jquery', 'knockout', 'lodash', 'raphael', 'd3', 'three', 'colorWheel'], function ($, ko, _, Raphael, d3, THREE) {
+require(['jquery', 'knockout', 'lodash', 'raphael', 'd3', 'three', 'colorWheel', 'canvasjs'], function ($, ko, _, Raphael, d3, THREE) {
 
     var colorScale = d3.scale.linear().domain([0, 255]).range([0, 100]);
     ko.bindingHandlers.colorWheel = {
@@ -24,14 +24,21 @@ require(['jquery', 'knockout', 'lodash', 'raphael', 'd3', 'three', 'colorWheel']
         }
     };
 
+    function averaging(limit) {
+        var values = [];
+        return function (value) {
+            if (values.length == limit) {
+                values.shift();
+            }
+            values.push(value);
+            return d3.mean(values);
+        }
+    }
+
     var rollScale = d3.scale.linear().domain([-90, 90]).range([0, Math.PI]);
     var pitchScale = d3.scale.linear().domain([-180, 180]).range([0, 2 * Math.PI]);
     var yawScale = d3.scale.linear().domain([0, 360]).range([0, 2 * Math.PI]);
     var threeColorScale = d3.scale.linear().domain([0, 100]).range([0, 1]);
-
-    var rollToColor = d3.scale.linear().domain(rollScale.domain()).range([0, 255]);
-    var pitchToColor = d3.scale.linear().domain(pitchScale.domain()).range([0, 255]);
-    var yawToColor = d3.scale.linear().domain(yawScale.domain()).range([0, 255]);
 
     ko.bindingHandlers.cube = {
         update: function (element, valueAccessor, allBindings, viewModel, bindingContext) {
@@ -68,6 +75,71 @@ require(['jquery', 'knockout', 'lodash', 'raphael', 'd3', 'three', 'colorWheel']
         }
     };
 
+    ko.bindingHandlers.chart = {
+        init: function (element, valueAccessor) {
+            var config = valueAccessor();
+            var chartData = [];
+
+            _.forOwn(config.data, function (value, key) {
+                value = _.isFunction(value) ? value : function () {
+                    return valueAccessor().data[key];
+                };
+                chartData.push({
+                    type: 'line',
+                    name: key + ' μ',
+                    showInLegend: true,
+                    dataPoints: [],
+                    dataProvider: _.flow(value, averaging(10)),
+                    samples: config.samples
+                });
+
+                chartData.push({
+                    type: 'line',
+                    name: key,
+                    showInLegend: true,
+                    dataPoints: [],
+                    dataProvider: value,
+                    samples: config.samples
+                });
+            });
+
+            var chartConfig = {
+                data: chartData,
+                legend: {
+                    verticalAlign: "top",
+                    horizontalAlign: "center",
+                    fontSize: 14,
+                    fontWeight: "bold",
+                    fontFamily: "calibri",
+                    fontColor: "dimGrey"
+                },
+                width: config.width
+            };
+            if (config.title) {
+                chartConfig.title = {text: config.title};
+            }
+            var chart = new CanvasJS.Chart(element, chartConfig);
+
+            $(element).data('chart', chart);
+            $(element).height(400);
+        },
+        update: function (element) {
+            var chart = $(element).data('chart');
+            chart.moment = chart.moment + 1 || 1;
+            chart.options.data.forEach(function (series) {
+                var data = series.dataProvider();
+                series.dataPoints.push({
+                    x: chart.moment,
+                    y: data
+                });
+                if (series.dataPoints.length == series.samples) {
+                    series.dataPoints.shift();
+                }
+            });
+            chart.render();
+        }
+    };
+
     var vm = {};
     vm.nodes = ko.observableArray();
     vm.master = {
@@ -101,9 +173,9 @@ require(['jquery', 'knockout', 'lodash', 'raphael', 'd3', 'three', 'colorWheel']
                     node.green = ko.observable();
                     node.blue = ko.observable();
 
-                    node.roll = ko.observable();
-                    node.pitch = ko.observable();
-                    node.yaw = ko.observable();
+                    node.roll = ko.observable(0);
+                    node.pitch = ko.observable(0);
+                    node.yaw = ko.observable(0);
 
                     // Colors
                     ko.computed(function () {
@@ -123,7 +195,7 @@ require(['jquery', 'knockout', 'lodash', 'raphael', 'd3', 'three', 'colorWheel']
                         if (socket) {
                             socketRequest(socket, 'consume', {
                                 rate: 50,
-                                types: ['ATTITUDE']
+                                types: ['ATTITUDE', 'ACCELEROMETER', 'MAGNETOMETER']
                             });
                         }
                     });
@@ -136,11 +208,20 @@ require(['jquery', 'knockout', 'lodash', 'raphael', 'd3', 'three', 'colorWheel']
                         node.yaw(attitude.yaw);
                     });
 
-                    node.lastReading.subscribe(_.throttle(function () {
-                        //node.red(colorScale(rollToColor(node.roll())));
-                        //node.green(colorScale(pitchToColor(node.pitch())));
-                        //node.blue(colorScale(yawToColor(node.yaw())));
-                    }, 100));
+
+                    ['accelerometer', 'magnetometer'].forEach(function (item) {
+                        node[item] = {
+                            x: ko.observable(),
+                            y: ko.observable(),
+                            z: ko.observable()
+                        };
+                        node.lastReading.subscribe(function (data) {
+                            node[item].x(data.raw[item].reading.x);
+                            node[item].y(data.raw[item].reading.y);
+                            node[item].z(data.raw[item].reading.z);
+                        });
+                        console.log(item);
+                    });
 
                     nodes.push(node);
                 });

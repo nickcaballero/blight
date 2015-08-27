@@ -78,6 +78,18 @@ public class Node {
         return remoteConsumer.isConsuming() && remoteConsumerThread.isAlive();
     }
 
+    public AttitudeConsumer getAttitudeConsumer() {
+        return attitudeConsumer;
+    }
+
+    public LedController getLedController() {
+        return ledController;
+    }
+
+    public AttitudeController getAttitudeController() {
+        return attitudeController;
+    }
+
     public GpioController getGpio() {
         return gpio;
     }

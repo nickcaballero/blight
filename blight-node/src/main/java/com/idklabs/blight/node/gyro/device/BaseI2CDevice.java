@@ -8,11 +8,20 @@ import com.pi4j.io.i2c.I2CDevice;
 /**
  * Created by nick.caballero on 8/21/15.
  */
-public class BaseI2CDevice {
+public abstract class BaseI2CDevice {
 
     protected final I2CDevice device;
 
     public BaseI2CDevice(I2CBus bus, int address) throws IOException {
         this.device = bus.getDevice(address);
+    }
+
+    protected int readSignedFromBytes(byte msb, byte lsb) {
+        return 0xFF & msb | lsb << 8;
+    }
+
+    protected int readUnsignedFromBytes(byte msb, byte lsb) {
+        int value = readSignedFromBytes(msb, lsb);
+        return value >= 0 ? value : 0x10000 + value;
     }
 }

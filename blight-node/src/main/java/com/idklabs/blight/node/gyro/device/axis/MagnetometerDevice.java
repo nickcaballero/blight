@@ -20,8 +20,8 @@ public class MagnetometerDevice extends BaseAxisDrivenDevice {
     @Override
     public void read() throws IOException {
         super.read();
-        x = readHiLoFromBuffer(0);
-        z = readHiLoFromBuffer(2);
-        y = readHiLoFromBuffer(4);
+        x = readLittleEndianFromBuffer(0);
+        z = readLittleEndianFromBuffer(2);
+        y = readLittleEndianFromBuffer(4);
     }
 }

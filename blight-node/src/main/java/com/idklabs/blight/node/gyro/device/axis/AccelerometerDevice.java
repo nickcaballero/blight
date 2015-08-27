@@ -20,8 +20,8 @@ public class AccelerometerDevice extends BaseAxisDrivenDevice {
     @Override
     public void read() throws IOException {
         super.read();
-        x = readLoHiFromBuffer(0);
-        y = readLoHiFromBuffer(2);
-        z = readLoHiFromBuffer(4);
+        x = readBigEndianFromBuffer(0) >> 4;
+        y = readBigEndianFromBuffer(2) >> 4;
+        z = readBigEndianFromBuffer(4) >> 4;
     }
 }

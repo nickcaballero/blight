@@ -26,6 +26,10 @@ public class TypedConsumeRequest extends ConsumeRequest {
         }
     }
 
+    public TypedConsumeRequest(long rate, Consume.Request.Type... types) {
+        this(rate, ImmutableSet.copyOf(types));
+    }
+
     public Set<Consume.Request.Type> getTypes() {
         return types;
     }

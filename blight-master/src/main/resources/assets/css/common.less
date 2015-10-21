@@ -1,0 +1,284 @@
+body {
+  color: white;
+  background-color: #222;
+  font-family: Helvetica, sans-serif;
+  height: 100%;
+  margin: 0;
+}
+
+button {
+  border: solid 1px #222;
+  background-color: fade(lighten(#333, 10%), 80%);
+  padding: 1px 2px;
+  cursor: pointer;
+  color: white;
+  &:focus {
+    outline: 0;
+    border: solid 1px goldenrod;
+  }
+  &:hover {
+    border: solid 1px white;
+  }
+}
+
+h5, h4, h3, h2, h1 {
+  margin: 0;
+}
+
+.clear {
+  clear: both;
+  height: 0;
+  overflow: hidden;
+}
+
+.collapsed-pseudo(@text) {
+  float: right;
+  content: @text;
+  opacity: .5;
+  margin-left: 10px;
+}
+
+.collapsible {
+  &.collapsed::after {
+    .collapsed-pseudo('+');
+  }
+  &:not(.collapsed) {
+    &::before {
+      .collapsed-pseudo('-');
+    }
+    border-bottom: dashed 1px #333;
+    margin-bottom: 3px;
+  }
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.common-shadow {
+  box-shadow: black 0 0 30px 5px;
+}
+
+.toolbox {
+  //pointer-events: none;
+  position: fixed;
+  z-index: 100;
+  background-color: fade(#222, 70%);
+  border: solid 1px #333;
+  top: 0;
+  left: 0;
+  float: left;
+  padding: 3px;
+  margin: 5px;
+  bottom: 0;
+  width: 150px;
+  overflow: hidden;
+
+  .header {
+    font-weight: normal;
+  }
+
+  .common-shadow();
+
+  .tools > * {
+    display: block;
+    width: 100%;
+  }
+
+  & > * {
+    pointer-events: auto;
+    margin-bottom: 3px;
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .node-type-groups {
+    .node-type-group {
+      padding: 3px;
+      margin-bottom: 3px;
+      border: 1px solid #333;
+
+      .node-type {
+        display: block;
+        padding: 3px;
+        background-color: fade(#444, 30%);
+        margin-bottom: 2px;
+        cursor: pointer;
+        font-size: .8em;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+    }
+  }
+}
+
+.lock-base() {
+  content: '\1F512';
+  position: absolute;
+  display: block;
+  opacity: .25;
+  color: white;
+  font-style: normal;
+  top: 3px;
+}
+
+.marker-arrowhead {
+  fill: #333;
+  &:hover {
+    fill: #CCC;
+  }
+}
+
+.link-tools .tool-remove circle {
+  fill: #333;
+}
+
+.joint-diagram-container {
+  position: relative;
+  background: transparent;
+  overflow: hidden;
+
+  svg {
+    background: transparent;
+    position: relative;
+    .link {
+      z-index: 3;
+    }
+  }
+
+  .html-element {
+    position: absolute;
+    pointer-events: none;
+    -webkit-user-select: none;
+    z-index: 2;
+  }
+
+  @border: solid 1px #444;
+  @background: fade(#333, 80%);
+
+  .base-port(@color) {
+    position: absolute;
+    height: 100%;
+    top: 0;
+    width: 5px;
+    background-color: @color;
+  }
+
+  .node {
+    margin: 5px;
+    font-size: .8em;
+    .header {
+      padding: 3px 3px 1px;
+      height: 20px;
+      border: @border;
+      background-color: @background;
+      white-space: nowrap;
+      z-index: 3;
+
+      .buttons {
+        pointer-events: auto;
+        float: right;
+        white-space: nowrap;
+      }
+    }
+
+    .help {
+      cursor: help;
+      pointer-events: auto;
+    }
+
+    .channels {
+      white-space: nowrap;
+      & > * {
+        vertical-align: top;
+        display: inline-block;
+        .common-shadow();
+      }
+      input {
+        margin-top: 2px;
+        width: 50px;
+        border: dotted 1px #111;
+        background-color: #222;
+        color: #EEE;
+        &:focus {
+          outline: 0;
+          border: dotted 1px goldenrod;
+        }
+        &:not(:disabled) {
+          pointer-events: auto;
+        }
+      }
+      .inputs {
+        .channel {
+          margin-right: 2px;
+          border-right: @border;
+          input {
+            float: right;
+          }
+          span {
+            margin-right: 5px;
+          }
+          .port {
+            left: -5px;
+            .base-port(green);
+          }
+          .lock::after {
+            float: right;
+            right: 4px;
+            .lock-base();
+          }
+        }
+      }
+      .outputs {
+        text-align: right;
+        .channel {
+          border-left: @border;
+          input {
+            float: left;
+          }
+          span {
+            margin-left: 5px;
+          }
+          .port {
+            right: -5px;
+            .base-port(red);
+          }
+          .lock::after {
+            float: left;
+            left: 43px;
+            .lock-base();
+          }
+        }
+      }
+      .channel {
+        position: relative;
+        height: 20px;
+        line-height: 20px;
+        border-bottom: @border;
+        padding: 2px 5px;
+        background-color: @background;
+        white-space: nowrap;
+        & > * {
+          display: inline-block;
+        }
+      }
+    }
+  }
+  .graph-node {
+    .channels {
+      position: absolute;
+      top: 25px + 5px + 1px;
+      & > * {
+        box-shadow: none;
+      }
+      .channel {
+        border-color: transparent !important;
+        background-color: transparent;
+      }
+    }
+    .content {
+      background-color: @background;
+    }
+  }
+}

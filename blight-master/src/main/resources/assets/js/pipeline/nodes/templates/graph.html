@@ -1,0 +1,31 @@
+<div class="node graph-node">
+    <div class="header"><span data-bind="text: item.getName()"></span>
+
+        <div class="buttons">
+            <button data-bind="qtip: {template: '#node-help-template'}">?</button>
+            <button data-bind="click: toFront">&#8593;</button>
+            <button data-bind="click: remove, visible: item.isRemovable()">&times;</button>
+        </div>
+    </div>
+
+    <div class="common-shadow content">
+        <div class="chart" data-bind="
+            chart: {data: {f: item.getChartData},
+            samples: 100,
+            width: 200,
+            height: 200,
+            backgroundColor: 'rgba(0,0,0,0.0)',
+            fontColor: 'white'}"
+             style="width: 200px; height: 200px;"></div>
+        <div class="channels">
+            <div data-bind="foreach: item.getInputs()" class="inputs">
+                <div class="channel">
+                    <div class="port"
+                         data-bind="css: {bound: getInputCount()}, animate: {trigger: getStream().toKO(false, true), start: {width: 10}, stop: {width: 5}}"></div>
+                    <span data-bind="text: getTitle()" style="font-size: .7em; opacity: .5; position: relative; left: -3px;"></span>
+                    <div class="clear"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

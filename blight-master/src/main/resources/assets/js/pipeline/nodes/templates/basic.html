@@ -1,0 +1,37 @@
+<div class="basic-node node">
+    <div class="header"><span data-bind="text: item.getName()"></span>
+
+        <div class="buttons">
+            <button data-bind="qtip: {template: '#node-help-template'}" class="help">?</button>
+            <button data-bind="click: toFront">&#8593;</button>
+            <button data-bind="click: remove, visible: item.isRemovable()">&times;</button>
+        </div>
+    </div>
+
+    <div class="channels">
+        <div data-bind="foreach: item.getInputs()" class="inputs">
+            <div class="channel" data-bind="css: {disabled: !isCurrentlyWritable()}">
+                <div class="port"
+                     data-bind="css: {bound: getInputCount()}, animate: {trigger: getStream().toKO(false, true), start: {width: 10}, stop: {width: 5}}"></div>
+                <span data-bind="text: getTitle(), visible: $parent.item.getInputs().length > 1"></span>
+                <input data-bind="value: toKO(), enable: isCurrentlyWritable()"/>
+                <i class="lock" data-bind="visible: !isCurrentlyWritable()"></i>
+
+                <div class="clear"></div>
+            </div>
+        </div>
+        <div data-bind="foreach: item.getOutputs()" class="outputs">
+            <div class="channel" data-bind="css: {disabled: !isCurrentlyWritable()}">
+                <i class="lock" data-bind="visible: !isCurrentlyWritable()"></i>
+                <input data-bind="value: toKO(), enable: isCurrentlyWritable()"/>
+                <span data-bind="text: getTitle(), visible: $parent.item.getOutputs().length > 1"></span>
+
+                <div class="port"
+                     data-bind="css: {bound: getInputCount()}, animate: {trigger: getStream().toKO(false, true), start: {width: 10}, stop: {width: 5}}"></div>
+
+                <div class="clear"></div>
+            </div>
+        </div>
+        <div class="clear"></div>
+    </div>
+</div>

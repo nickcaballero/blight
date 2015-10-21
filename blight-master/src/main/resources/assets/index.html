@@ -2,43 +2,60 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title></title>
+    <title>Box Pipeline</title>
+    <link rel="stylesheet" type="text/css"
+          href="https://cdn.rawgit.com/clientIO/joint/v0.9.5/dist/joint.min.css"/>
+    <link rel="stylesheet" type="text/css"
+          href="https://cdnjs.cloudflare.com/ajax/libs/qtip2/2.2.1/jquery.qtip.min.css"/>
+    <link rel="stylesheet" type="text/css"
+          href="https://cdnjs.cloudflare.com/ajax/libs/jquery.perfect-scrollbar/0.6.7/css/perfect-scrollbar.min.css"/>
+
+    <link rel="stylesheet/less" type="text/css" href="css/common.less"/>
+    <script type="text/javascript"
+            src="https://cdnjs.cloudflare.com/ajax/libs/less.js/2.5.3/less.min.js"></script>
+
     <script type="text/javascript"
             src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.20/require.min.js"></script>
     <script type="text/javascript"
             src="js/require-config.js"></script>
     <script type="text/javascript"
             src="js/main.js"></script>
-    <style type="text/css">
-        div.charts div {
-            display: inline-block;
-            width: 200px;
-        }
-    </style>
 </head>
 <body>
-<h3>Hello</h3>
 
-<div data-bind="colorWheel: master"></div>
-<button data-bind="click: reload">Reload Nodes</button>
+<script type="text/html" id="node-type-help-template">
+    <div data-bind="html: $data.help || module"></div>
+</script>
+<script type="text/html" id="node-help-template">
+    <div data-bind="html: item.getHelp()"></div>
+</script>
 
-<div data-bind="foreach: nodes" class="node">
-    <span data-bind="text: address"></span>
-    <button data-bind="click: $parent.connectToNode">Connect to Node</button>
-    <div data-bind="cube: $data"></div>
+<div class="toolbox" data-bind="style: {bottom: toolboxCollapsed() ? 'auto' : 0}, scrollbar: true">
+        <h3 data-bind="click: toolboxCollapsed.toggler(), css: {collapsed: toolboxCollapsed()}"
+            class="collapsible header">
+            Toolbox</h3>
 
-    <div class="charts">
-        <div data-bind="chart: {data: {
-    roll: roll,
-    pitch: pitch}, samples: 100, width: 200, title: 'attitude'}"></div>
+        <div data-bind="visible: !toolboxCollapsed()">
+            <div data-bind="foreach: nodeTypes" class="node-type-groups">
+                <div class="node-type-group">
+                    <h4 class="header collapsible"
+                        data-bind="text: type, click: collapsed.toggler(), css: {collapsed: collapsed()}"></h4>
 
-        <!-- ko foreach: ['accelerometer', 'magnetometer'] -->
-        <div data-bind="chart: {data: {
-    X: $parent[$data].x,
-    Y: $parent[$data].y,
-    Z: $parent[$data].z}, samples: 100, width: 200, title: $data}"></div>
-        <!-- /ko -->
-    </div>
+                    <div data-bind="foreach: nodes, visible: !collapsed()" class="node-group-types">
+                        <div data-bind="click: $root.addNodeOfType, qtip: {template: '#node-type-help-template'}"
+                             class="node-type">
+                            <h5 data-bind="text: name" class="header"></h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tools">
+                <button data-bind="click: reload">Reload Nodes</button>
+                <button data-bind="click: addBox">Add Box</button>
+            </div>
+        </div>
 </div>
+<div data-bind="jointDiagram: _.assign({initialX: 150, initialMargin: 20}, pipeline)"
+     style="position: absolute; top: 0; left: 0; height: 100%; width: 100%;"></div>
 </body>
 </html>

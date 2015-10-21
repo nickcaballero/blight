@@ -2,6 +2,8 @@
 
 [![wercker status](https://app.wercker.com/status/2fa97da461a8471251f8920b771f606c/m "wercker status")](https://app.wercker.com/project/bykey/2fa97da461a8471251f8920b771f606c)
 
+**Remote instance running at https://stream-plumber.herokuapp.com/web/**
+
 Device data sheets for reference:
 
 * Gyroscope: http://www.adafruit.com/datasheets/L3GD20H.pdf

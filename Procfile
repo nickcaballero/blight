@@ -1,0 +1,1 @@
+web: java $JAVA_OPTS -Ddw.server.applicationConnectors[0].port=$PORT -Djava.net.preferIPv4Stack=true -jar blight-master/target/blight-server-1.0-SNAPSHOT.jar server

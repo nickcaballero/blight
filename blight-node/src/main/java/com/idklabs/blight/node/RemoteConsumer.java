@@ -1,19 +1,18 @@
 package com.idklabs.blight.node;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.function.Consumer;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.idklabs.blight.node.client.NodeServer;
+import com.google.common.collect.ImmutableSet;
 import com.idklabs.blight.node.gyro.AttitudeConsumer;
 import com.idklabs.blight.node.gyro.AttitudeController;
 import com.idklabs.blight.shared.consume.ConsumeRequest;
 import com.idklabs.blight.shared.proto.Consume;
 import com.idklabs.blight.shared.proto.Consume.Request.Type;
 import com.idklabs.blight.shared.proto.Sensor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.Collections;
+import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * Created by nick.caballero on 8/22/15.
@@ -28,13 +27,13 @@ public class RemoteConsumer implements Runnable {
     private final Object lock;
     private final Consumer<Consume.Response> client;
 
-    private volatile List<Type> consumptionTypes;
+    private volatile Set<Type> consumptionTypes;
     private volatile ConsumeRequest request;
 
     private boolean consume;
 
     public RemoteConsumer(AttitudeController controller, AttitudeConsumer attitudeConsumer,
-                    Consumer<Consume.Response> client) {
+                          Consumer<Consume.Response> client) {
         this.controller = controller;
         this.attitudeConsumer = attitudeConsumer;
         this.client = client;
@@ -125,19 +124,19 @@ public class RemoteConsumer implements Runnable {
 
     private Sensor.Magnetometer getMagnetometer() {
         Sensor.ThreeAxisReading magReading = makeReading(controller.getMagX(), controller.getMagY(),
-                        controller.getMagZ());
+                controller.getMagZ());
         return Sensor.Magnetometer.newBuilder().setReading(magReading).build();
     }
 
     private Sensor.Gyro getGyro() {
         Sensor.ThreeAxisReading gyroReading = makeReading(controller.getGyroX(),
-                        controller.getGyroY(), controller.getGyroZ());
+                controller.getGyroY(), controller.getGyroZ());
         return Sensor.Gyro.newBuilder().setReading(gyroReading).build();
     }
 
     private Sensor.Accelerometer getAccelerometer() {
         Sensor.ThreeAxisReading accReading = makeReading(controller.getAccX(), controller.getAccY(),
-                        controller.getAccZ());
+                controller.getAccZ());
         return Sensor.Accelerometer.newBuilder().setReading(accReading).build();
     }
 
@@ -159,7 +158,7 @@ public class RemoteConsumer implements Runnable {
 
     protected void syncStopConsuming() {
         consume = false;
-        consumptionTypes = Collections.emptyList();
+        consumptionTypes = Collections.emptySet();
         if (request != null) {
             attitudeConsumer.removeRequest(request);
             request = null;
@@ -167,7 +166,7 @@ public class RemoteConsumer implements Runnable {
         lock.notifyAll();
     }
 
-    public void handleMessage(NodeServer server, Consume.Request message) {
+    public void handleMessage(Consume.Request message) {
         synchronized (lock) {
             if (message.getRate() == 0 || message.getTypesCount() == 0) {
                 if (consume) {
@@ -175,7 +174,7 @@ public class RemoteConsumer implements Runnable {
                 }
             } else if (isNewRequest(message)) {
                 consume = true;
-                consumptionTypes = message.getTypesList();
+                consumptionTypes = ImmutableSet.copyOf(message.getTypesList());
                 if (request == null || request.getRate() != message.getRate()) {
                     request = new ConsumeRequest(message.getRate());
                     attitudeConsumer.addRequest(request);
@@ -187,6 +186,6 @@ public class RemoteConsumer implements Runnable {
 
     private boolean isNewRequest(Consume.Request message) {
         return !consume || request == null || request.getRate() != message.getRate()
-                        || consumptionTypes.containsAll(message.getTypesList());
+                || !consumptionTypes.equals(ImmutableSet.copyOf(message.getTypesList()));
     }
 }

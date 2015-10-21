@@ -1,7 +1,5 @@
 package com.idklabs.blight.node;
 
-import java.io.IOException;
-
 import com.idklabs.blight.node.client.NodeClient;
 import com.idklabs.blight.node.client.impl.Client;
 import com.idklabs.blight.node.gyro.AttitudeConsumer;
@@ -10,6 +8,8 @@ import com.idklabs.blight.shared.proto.Consume;
 import com.idklabs.blight.shared.proto.Led;
 import com.pi4j.io.gpio.GpioController;
 import com.pi4j.io.gpio.GpioFactory;
+
+import java.io.IOException;
 
 /**
  * Created by nick.caballero on 8/20/15.
@@ -28,7 +28,7 @@ public class Node {
     private Thread remoteConsumerThread;
 
     public Node(Client client, LedController ledController, AttitudeController attitudeController)
-                    throws IOException {
+            throws IOException {
         this.gpio = GpioFactory.getInstance();
         this.ledController = ledController;
         this.attitudeController = attitudeController;
@@ -58,7 +58,9 @@ public class Node {
         remoteConsumerThread.setDaemon(true);
         remoteConsumerThread.start();
 
-        client.addConsumer(Consume.Request.class, remoteConsumer::handleMessage);
+        client.addConsumer(Consume.Request.class, (nodeServer, request) -> {
+            remoteConsumer.handleMessage(request);
+        });
         return remoteConsumer;
     }
 

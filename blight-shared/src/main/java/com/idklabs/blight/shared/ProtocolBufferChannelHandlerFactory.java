@@ -1,20 +1,5 @@
 package com.idklabs.blight.shared;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.lang.reflect.Method;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import org.apache.commons.io.IOUtils;
-import org.reflections.Reflections;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.xerial.snappy.SnappyInputStream;
-import org.xerial.snappy.SnappyOutputStream;
-
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.google.common.collect.Maps;
@@ -22,13 +7,24 @@ import com.google.protobuf.GeneratedMessage;
 import com.google.protobuf.MessageLite;
 import com.google.protobuf.MessageLiteOrBuilder;
 import com.idklabs.blight.shared.proto.Led;
-
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufInputStream;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToMessageDecoder;
 import io.netty.handler.codec.MessageToMessageEncoder;
+import org.apache.commons.io.IOUtils;
+import org.reflections.Reflections;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.reflect.Method;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Created by nick.caballero on 8/20/15.
@@ -45,7 +41,7 @@ public class ProtocolBufferChannelHandlerFactory {
     public ProtocolBufferChannelHandlerFactory(String packageToScan) {
         Reflections reflections = new Reflections(packageToScan);
         Set<Class<? extends GeneratedMessage>> messageTypes =
-                        reflections.getSubTypesOf(GeneratedMessage.class);
+                reflections.getSubTypesOf(GeneratedMessage.class);
         typeMap = HashBiMap.create(messageTypes.size());
         for (Class<? extends GeneratedMessage> type : messageTypes) {
             typeMap.put(type, type.getName().hashCode());
@@ -70,16 +66,15 @@ public class ProtocolBufferChannelHandlerFactory {
 
         @Override
         protected void encode(ChannelHandlerContext ctx, MessageLiteOrBuilder msg, List<Object> out)
-                        throws Exception {
+                throws Exception {
             ByteArrayOutputStream stream = new ByteArrayOutputStream();
-            SnappyOutputStream snappyStream = new SnappyOutputStream(stream);
-
             int typeKey = typeMap.get(msg.getClass());
-            IOUtils.write(String.valueOf(typeKey), snappyStream);
-            snappyStream.write(TYPE_DELIMITER);
-            ((MessageLite) msg).writeTo(snappyStream);
+            IOUtils.write(String.valueOf(typeKey), stream);
+            stream.write(TYPE_DELIMITER);
+            ((MessageLite) msg).writeTo(stream);
 
-            IOUtils.closeQuietly(snappyStream);
+            IOUtils.closeQuietly(stream);
+
             out.add(Unpooled.wrappedBuffer(stream.toByteArray()));
         }
     }
@@ -108,24 +103,25 @@ public class ProtocolBufferChannelHandlerFactory {
 
         @Override
         protected void decode(ChannelHandlerContext ctx, ByteBuf msg, List<Object> out)
-                        throws Exception {
+                throws Exception {
+            msg.markReaderIndex();
             InputStream inputStream = new ByteBufInputStream(msg);
             try {
                 Object object = decode(inputStream);
                 out.add(object);
             } catch (Exception e) {
-                LOGGER.warn("Encountered decoding error. {}", e.getMessage());
+                msg.resetReaderIndex();
+                String s = IOUtils.toString(new ByteBufInputStream(msg));
+
+                LOGGER.warn("Encountered decoding error. {}\n {}", e.getMessage(), s);
                 out.add(new Object());
             }
         }
 
-        private Object decode(InputStream inputStream) throws Exception {
-            InputStream stream = new SnappyInputStream(inputStream);
+        private Object decode(InputStream stream) throws Exception {
             int typeKey = readTypeKey(stream);
             Method type = methodMap.get(typeKey);
-            Object object = type.invoke(null, stream);
-            IOUtils.closeQuietly(stream);
-            return object;
+            return type.invoke(null, stream);
         }
 
         private int readTypeKey(InputStream stream) throws IOException {

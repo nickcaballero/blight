@@ -13,7 +13,9 @@ define([
         echo: echo,
         graph: graph
     };
-    _.assign(types, scale);
+    _.assign(types, _.mapKeys(scale, function (v, k) {
+        return 'scale.' + k;
+    }));
     _.assign(types, math);
     _.assign(types, bool);
     _.assign(types, stream);

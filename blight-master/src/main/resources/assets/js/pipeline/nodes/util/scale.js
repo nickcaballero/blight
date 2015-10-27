@@ -40,8 +40,7 @@ define([
             var streams = _.invoke(channels, 'getStream');
             var scale = Rx.Observable.combineLatest.apply(Rx.Observable, streams.concat([scaleFn]));
 
-            _.pof(this).disposable.add(scale);
-            _.pof(this).disposable.add(Rx.Observable.combineLatest(scale, incoming, (s, v) => s(v)).subscribe(outgoing))
+            _pof(this).disposable.add(Rx.Observable.combineLatest(scale, incoming, (s, v) => s(v)).subscribe(outgoing))
         };
     });
 

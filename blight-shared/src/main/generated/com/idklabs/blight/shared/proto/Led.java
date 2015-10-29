@@ -608,11 +608,704 @@ public final class Led {
     // @@protoc_insertion_point(class_scope:com.idklabs.blight.shared.proto.Change)
   }
 
+  public interface BatchChangeOrBuilder extends
+      // @@protoc_insertion_point(interface_extends:com.idklabs.blight.shared.proto.BatchChange)
+      com.google.protobuf.MessageOrBuilder {
+
+    /**
+     * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+     */
+    java.util.List<com.idklabs.blight.shared.proto.Led.Change> 
+        getChangesList();
+    /**
+     * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+     */
+    com.idklabs.blight.shared.proto.Led.Change getChanges(int index);
+    /**
+     * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+     */
+    int getChangesCount();
+    /**
+     * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+     */
+    java.util.List<? extends com.idklabs.blight.shared.proto.Led.ChangeOrBuilder> 
+        getChangesOrBuilderList();
+    /**
+     * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+     */
+    com.idklabs.blight.shared.proto.Led.ChangeOrBuilder getChangesOrBuilder(
+        int index);
+  }
+  /**
+   * Protobuf type {@code com.idklabs.blight.shared.proto.BatchChange}
+   */
+  public static final class BatchChange extends
+      com.google.protobuf.GeneratedMessage implements
+      // @@protoc_insertion_point(message_implements:com.idklabs.blight.shared.proto.BatchChange)
+      BatchChangeOrBuilder {
+    // Use BatchChange.newBuilder() to construct.
+    private BatchChange(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
+      super(builder);
+      this.unknownFields = builder.getUnknownFields();
+    }
+    private BatchChange(boolean noInit) { this.unknownFields = com.google.protobuf.UnknownFieldSet.getDefaultInstance(); }
+
+    private static final BatchChange defaultInstance;
+    public static BatchChange getDefaultInstance() {
+      return defaultInstance;
+    }
+
+    public BatchChange getDefaultInstanceForType() {
+      return defaultInstance;
+    }
+
+    private final com.google.protobuf.UnknownFieldSet unknownFields;
+    @java.lang.Override
+    public final com.google.protobuf.UnknownFieldSet
+        getUnknownFields() {
+      return this.unknownFields;
+    }
+    private BatchChange(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      initFields();
+      int mutable_bitField0_ = 0;
+      com.google.protobuf.UnknownFieldSet.Builder unknownFields =
+          com.google.protobuf.UnknownFieldSet.newBuilder();
+      try {
+        boolean done = false;
+        while (!done) {
+          int tag = input.readTag();
+          switch (tag) {
+            case 0:
+              done = true;
+              break;
+            default: {
+              if (!parseUnknownField(input, unknownFields,
+                                     extensionRegistry, tag)) {
+                done = true;
+              }
+              break;
+            }
+            case 10: {
+              if (!((mutable_bitField0_ & 0x00000001) == 0x00000001)) {
+                changes_ = new java.util.ArrayList<com.idklabs.blight.shared.proto.Led.Change>();
+                mutable_bitField0_ |= 0x00000001;
+              }
+              changes_.add(input.readMessage(com.idklabs.blight.shared.proto.Led.Change.PARSER, extensionRegistry));
+              break;
+            }
+          }
+        }
+      } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+        throw e.setUnfinishedMessage(this);
+      } catch (java.io.IOException e) {
+        throw new com.google.protobuf.InvalidProtocolBufferException(
+            e.getMessage()).setUnfinishedMessage(this);
+      } finally {
+        if (((mutable_bitField0_ & 0x00000001) == 0x00000001)) {
+          changes_ = java.util.Collections.unmodifiableList(changes_);
+        }
+        this.unknownFields = unknownFields.build();
+        makeExtensionsImmutable();
+      }
+    }
+    public static final com.google.protobuf.Descriptors.Descriptor
+        getDescriptor() {
+      return com.idklabs.blight.shared.proto.Led.internal_static_com_idklabs_blight_shared_proto_BatchChange_descriptor;
+    }
+
+    protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
+        internalGetFieldAccessorTable() {
+      return com.idklabs.blight.shared.proto.Led.internal_static_com_idklabs_blight_shared_proto_BatchChange_fieldAccessorTable
+          .ensureFieldAccessorsInitialized(
+              com.idklabs.blight.shared.proto.Led.BatchChange.class, com.idklabs.blight.shared.proto.Led.BatchChange.Builder.class);
+    }
+
+    public static com.google.protobuf.Parser<BatchChange> PARSER =
+        new com.google.protobuf.AbstractParser<BatchChange>() {
+      public BatchChange parsePartialFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws com.google.protobuf.InvalidProtocolBufferException {
+        return new BatchChange(input, extensionRegistry);
+      }
+    };
+
+    @java.lang.Override
+    public com.google.protobuf.Parser<BatchChange> getParserForType() {
+      return PARSER;
+    }
+
+    public static final int CHANGES_FIELD_NUMBER = 1;
+    private java.util.List<com.idklabs.blight.shared.proto.Led.Change> changes_;
+    /**
+     * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+     */
+    public java.util.List<com.idklabs.blight.shared.proto.Led.Change> getChangesList() {
+      return changes_;
+    }
+    /**
+     * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+     */
+    public java.util.List<? extends com.idklabs.blight.shared.proto.Led.ChangeOrBuilder> 
+        getChangesOrBuilderList() {
+      return changes_;
+    }
+    /**
+     * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+     */
+    public int getChangesCount() {
+      return changes_.size();
+    }
+    /**
+     * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+     */
+    public com.idklabs.blight.shared.proto.Led.Change getChanges(int index) {
+      return changes_.get(index);
+    }
+    /**
+     * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+     */
+    public com.idklabs.blight.shared.proto.Led.ChangeOrBuilder getChangesOrBuilder(
+        int index) {
+      return changes_.get(index);
+    }
+
+    private void initFields() {
+      changes_ = java.util.Collections.emptyList();
+    }
+    private byte memoizedIsInitialized = -1;
+    public final boolean isInitialized() {
+      byte isInitialized = memoizedIsInitialized;
+      if (isInitialized == 1) return true;
+      if (isInitialized == 0) return false;
+
+      for (int i = 0; i < getChangesCount(); i++) {
+        if (!getChanges(i).isInitialized()) {
+          memoizedIsInitialized = 0;
+          return false;
+        }
+      }
+      memoizedIsInitialized = 1;
+      return true;
+    }
+
+    public void writeTo(com.google.protobuf.CodedOutputStream output)
+                        throws java.io.IOException {
+      getSerializedSize();
+      for (int i = 0; i < changes_.size(); i++) {
+        output.writeMessage(1, changes_.get(i));
+      }
+      getUnknownFields().writeTo(output);
+    }
+
+    private int memoizedSerializedSize = -1;
+    public int getSerializedSize() {
+      int size = memoizedSerializedSize;
+      if (size != -1) return size;
+
+      size = 0;
+      for (int i = 0; i < changes_.size(); i++) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(1, changes_.get(i));
+      }
+      size += getUnknownFields().getSerializedSize();
+      memoizedSerializedSize = size;
+      return size;
+    }
+
+    private static final long serialVersionUID = 0L;
+    @java.lang.Override
+    protected java.lang.Object writeReplace()
+        throws java.io.ObjectStreamException {
+      return super.writeReplace();
+    }
+
+    public static com.idklabs.blight.shared.proto.Led.BatchChange parseFrom(
+        com.google.protobuf.ByteString data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.idklabs.blight.shared.proto.Led.BatchChange parseFrom(
+        com.google.protobuf.ByteString data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.idklabs.blight.shared.proto.Led.BatchChange parseFrom(byte[] data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.idklabs.blight.shared.proto.Led.BatchChange parseFrom(
+        byte[] data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.idklabs.blight.shared.proto.Led.BatchChange parseFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input);
+    }
+    public static com.idklabs.blight.shared.proto.Led.BatchChange parseFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input, extensionRegistry);
+    }
+    public static com.idklabs.blight.shared.proto.Led.BatchChange parseDelimitedFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return PARSER.parseDelimitedFrom(input);
+    }
+    public static com.idklabs.blight.shared.proto.Led.BatchChange parseDelimitedFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseDelimitedFrom(input, extensionRegistry);
+    }
+    public static com.idklabs.blight.shared.proto.Led.BatchChange parseFrom(
+        com.google.protobuf.CodedInputStream input)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input);
+    }
+    public static com.idklabs.blight.shared.proto.Led.BatchChange parseFrom(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input, extensionRegistry);
+    }
+
+    public static Builder newBuilder() { return Builder.create(); }
+    public Builder newBuilderForType() { return newBuilder(); }
+    public static Builder newBuilder(com.idklabs.blight.shared.proto.Led.BatchChange prototype) {
+      return newBuilder().mergeFrom(prototype);
+    }
+    public Builder toBuilder() { return newBuilder(this); }
+
+    @java.lang.Override
+    protected Builder newBuilderForType(
+        com.google.protobuf.GeneratedMessage.BuilderParent parent) {
+      Builder builder = new Builder(parent);
+      return builder;
+    }
+    /**
+     * Protobuf type {@code com.idklabs.blight.shared.proto.BatchChange}
+     */
+    public static final class Builder extends
+        com.google.protobuf.GeneratedMessage.Builder<Builder> implements
+        // @@protoc_insertion_point(builder_implements:com.idklabs.blight.shared.proto.BatchChange)
+        com.idklabs.blight.shared.proto.Led.BatchChangeOrBuilder {
+      public static final com.google.protobuf.Descriptors.Descriptor
+          getDescriptor() {
+        return com.idklabs.blight.shared.proto.Led.internal_static_com_idklabs_blight_shared_proto_BatchChange_descriptor;
+      }
+
+      protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
+          internalGetFieldAccessorTable() {
+        return com.idklabs.blight.shared.proto.Led.internal_static_com_idklabs_blight_shared_proto_BatchChange_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(
+                com.idklabs.blight.shared.proto.Led.BatchChange.class, com.idklabs.blight.shared.proto.Led.BatchChange.Builder.class);
+      }
+
+      // Construct using com.idklabs.blight.shared.proto.Led.BatchChange.newBuilder()
+      private Builder() {
+        maybeForceBuilderInitialization();
+      }
+
+      private Builder(
+          com.google.protobuf.GeneratedMessage.BuilderParent parent) {
+        super(parent);
+        maybeForceBuilderInitialization();
+      }
+      private void maybeForceBuilderInitialization() {
+        if (com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders) {
+          getChangesFieldBuilder();
+        }
+      }
+      private static Builder create() {
+        return new Builder();
+      }
+
+      public Builder clear() {
+        super.clear();
+        if (changesBuilder_ == null) {
+          changes_ = java.util.Collections.emptyList();
+          bitField0_ = (bitField0_ & ~0x00000001);
+        } else {
+          changesBuilder_.clear();
+        }
+        return this;
+      }
+
+      public Builder clone() {
+        return create().mergeFrom(buildPartial());
+      }
+
+      public com.google.protobuf.Descriptors.Descriptor
+          getDescriptorForType() {
+        return com.idklabs.blight.shared.proto.Led.internal_static_com_idklabs_blight_shared_proto_BatchChange_descriptor;
+      }
+
+      public com.idklabs.blight.shared.proto.Led.BatchChange getDefaultInstanceForType() {
+        return com.idklabs.blight.shared.proto.Led.BatchChange.getDefaultInstance();
+      }
+
+      public com.idklabs.blight.shared.proto.Led.BatchChange build() {
+        com.idklabs.blight.shared.proto.Led.BatchChange result = buildPartial();
+        if (!result.isInitialized()) {
+          throw newUninitializedMessageException(result);
+        }
+        return result;
+      }
+
+      public com.idklabs.blight.shared.proto.Led.BatchChange buildPartial() {
+        com.idklabs.blight.shared.proto.Led.BatchChange result = new com.idklabs.blight.shared.proto.Led.BatchChange(this);
+        int from_bitField0_ = bitField0_;
+        if (changesBuilder_ == null) {
+          if (((bitField0_ & 0x00000001) == 0x00000001)) {
+            changes_ = java.util.Collections.unmodifiableList(changes_);
+            bitField0_ = (bitField0_ & ~0x00000001);
+          }
+          result.changes_ = changes_;
+        } else {
+          result.changes_ = changesBuilder_.build();
+        }
+        onBuilt();
+        return result;
+      }
+
+      public Builder mergeFrom(com.google.protobuf.Message other) {
+        if (other instanceof com.idklabs.blight.shared.proto.Led.BatchChange) {
+          return mergeFrom((com.idklabs.blight.shared.proto.Led.BatchChange)other);
+        } else {
+          super.mergeFrom(other);
+          return this;
+        }
+      }
+
+      public Builder mergeFrom(com.idklabs.blight.shared.proto.Led.BatchChange other) {
+        if (other == com.idklabs.blight.shared.proto.Led.BatchChange.getDefaultInstance()) return this;
+        if (changesBuilder_ == null) {
+          if (!other.changes_.isEmpty()) {
+            if (changes_.isEmpty()) {
+              changes_ = other.changes_;
+              bitField0_ = (bitField0_ & ~0x00000001);
+            } else {
+              ensureChangesIsMutable();
+              changes_.addAll(other.changes_);
+            }
+            onChanged();
+          }
+        } else {
+          if (!other.changes_.isEmpty()) {
+            if (changesBuilder_.isEmpty()) {
+              changesBuilder_.dispose();
+              changesBuilder_ = null;
+              changes_ = other.changes_;
+              bitField0_ = (bitField0_ & ~0x00000001);
+              changesBuilder_ = 
+                com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                   getChangesFieldBuilder() : null;
+            } else {
+              changesBuilder_.addAllMessages(other.changes_);
+            }
+          }
+        }
+        this.mergeUnknownFields(other.getUnknownFields());
+        return this;
+      }
+
+      public final boolean isInitialized() {
+        for (int i = 0; i < getChangesCount(); i++) {
+          if (!getChanges(i).isInitialized()) {
+            
+            return false;
+          }
+        }
+        return true;
+      }
+
+      public Builder mergeFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws java.io.IOException {
+        com.idklabs.blight.shared.proto.Led.BatchChange parsedMessage = null;
+        try {
+          parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
+        } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+          parsedMessage = (com.idklabs.blight.shared.proto.Led.BatchChange) e.getUnfinishedMessage();
+          throw e;
+        } finally {
+          if (parsedMessage != null) {
+            mergeFrom(parsedMessage);
+          }
+        }
+        return this;
+      }
+      private int bitField0_;
+
+      private java.util.List<com.idklabs.blight.shared.proto.Led.Change> changes_ =
+        java.util.Collections.emptyList();
+      private void ensureChangesIsMutable() {
+        if (!((bitField0_ & 0x00000001) == 0x00000001)) {
+          changes_ = new java.util.ArrayList<com.idklabs.blight.shared.proto.Led.Change>(changes_);
+          bitField0_ |= 0x00000001;
+         }
+      }
+
+      private com.google.protobuf.RepeatedFieldBuilder<
+          com.idklabs.blight.shared.proto.Led.Change, com.idklabs.blight.shared.proto.Led.Change.Builder, com.idklabs.blight.shared.proto.Led.ChangeOrBuilder> changesBuilder_;
+
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public java.util.List<com.idklabs.blight.shared.proto.Led.Change> getChangesList() {
+        if (changesBuilder_ == null) {
+          return java.util.Collections.unmodifiableList(changes_);
+        } else {
+          return changesBuilder_.getMessageList();
+        }
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public int getChangesCount() {
+        if (changesBuilder_ == null) {
+          return changes_.size();
+        } else {
+          return changesBuilder_.getCount();
+        }
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public com.idklabs.blight.shared.proto.Led.Change getChanges(int index) {
+        if (changesBuilder_ == null) {
+          return changes_.get(index);
+        } else {
+          return changesBuilder_.getMessage(index);
+        }
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public Builder setChanges(
+          int index, com.idklabs.blight.shared.proto.Led.Change value) {
+        if (changesBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureChangesIsMutable();
+          changes_.set(index, value);
+          onChanged();
+        } else {
+          changesBuilder_.setMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public Builder setChanges(
+          int index, com.idklabs.blight.shared.proto.Led.Change.Builder builderForValue) {
+        if (changesBuilder_ == null) {
+          ensureChangesIsMutable();
+          changes_.set(index, builderForValue.build());
+          onChanged();
+        } else {
+          changesBuilder_.setMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public Builder addChanges(com.idklabs.blight.shared.proto.Led.Change value) {
+        if (changesBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureChangesIsMutable();
+          changes_.add(value);
+          onChanged();
+        } else {
+          changesBuilder_.addMessage(value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public Builder addChanges(
+          int index, com.idklabs.blight.shared.proto.Led.Change value) {
+        if (changesBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureChangesIsMutable();
+          changes_.add(index, value);
+          onChanged();
+        } else {
+          changesBuilder_.addMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public Builder addChanges(
+          com.idklabs.blight.shared.proto.Led.Change.Builder builderForValue) {
+        if (changesBuilder_ == null) {
+          ensureChangesIsMutable();
+          changes_.add(builderForValue.build());
+          onChanged();
+        } else {
+          changesBuilder_.addMessage(builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public Builder addChanges(
+          int index, com.idklabs.blight.shared.proto.Led.Change.Builder builderForValue) {
+        if (changesBuilder_ == null) {
+          ensureChangesIsMutable();
+          changes_.add(index, builderForValue.build());
+          onChanged();
+        } else {
+          changesBuilder_.addMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public Builder addAllChanges(
+          java.lang.Iterable<? extends com.idklabs.blight.shared.proto.Led.Change> values) {
+        if (changesBuilder_ == null) {
+          ensureChangesIsMutable();
+          com.google.protobuf.AbstractMessageLite.Builder.addAll(
+              values, changes_);
+          onChanged();
+        } else {
+          changesBuilder_.addAllMessages(values);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public Builder clearChanges() {
+        if (changesBuilder_ == null) {
+          changes_ = java.util.Collections.emptyList();
+          bitField0_ = (bitField0_ & ~0x00000001);
+          onChanged();
+        } else {
+          changesBuilder_.clear();
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public Builder removeChanges(int index) {
+        if (changesBuilder_ == null) {
+          ensureChangesIsMutable();
+          changes_.remove(index);
+          onChanged();
+        } else {
+          changesBuilder_.remove(index);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public com.idklabs.blight.shared.proto.Led.Change.Builder getChangesBuilder(
+          int index) {
+        return getChangesFieldBuilder().getBuilder(index);
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public com.idklabs.blight.shared.proto.Led.ChangeOrBuilder getChangesOrBuilder(
+          int index) {
+        if (changesBuilder_ == null) {
+          return changes_.get(index);  } else {
+          return changesBuilder_.getMessageOrBuilder(index);
+        }
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public java.util.List<? extends com.idklabs.blight.shared.proto.Led.ChangeOrBuilder> 
+           getChangesOrBuilderList() {
+        if (changesBuilder_ != null) {
+          return changesBuilder_.getMessageOrBuilderList();
+        } else {
+          return java.util.Collections.unmodifiableList(changes_);
+        }
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public com.idklabs.blight.shared.proto.Led.Change.Builder addChangesBuilder() {
+        return getChangesFieldBuilder().addBuilder(
+            com.idklabs.blight.shared.proto.Led.Change.getDefaultInstance());
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public com.idklabs.blight.shared.proto.Led.Change.Builder addChangesBuilder(
+          int index) {
+        return getChangesFieldBuilder().addBuilder(
+            index, com.idklabs.blight.shared.proto.Led.Change.getDefaultInstance());
+      }
+      /**
+       * <code>repeated .com.idklabs.blight.shared.proto.Change changes = 1;</code>
+       */
+      public java.util.List<com.idklabs.blight.shared.proto.Led.Change.Builder> 
+           getChangesBuilderList() {
+        return getChangesFieldBuilder().getBuilderList();
+      }
+      private com.google.protobuf.RepeatedFieldBuilder<
+          com.idklabs.blight.shared.proto.Led.Change, com.idklabs.blight.shared.proto.Led.Change.Builder, com.idklabs.blight.shared.proto.Led.ChangeOrBuilder> 
+          getChangesFieldBuilder() {
+        if (changesBuilder_ == null) {
+          changesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+              com.idklabs.blight.shared.proto.Led.Change, com.idklabs.blight.shared.proto.Led.Change.Builder, com.idklabs.blight.shared.proto.Led.ChangeOrBuilder>(
+                  changes_,
+                  ((bitField0_ & 0x00000001) == 0x00000001),
+                  getParentForChildren(),
+                  isClean());
+          changes_ = null;
+        }
+        return changesBuilder_;
+      }
+
+      // @@protoc_insertion_point(builder_scope:com.idklabs.blight.shared.proto.BatchChange)
+    }
+
+    static {
+      defaultInstance = new BatchChange(true);
+      defaultInstance.initFields();
+    }
+
+    // @@protoc_insertion_point(class_scope:com.idklabs.blight.shared.proto.BatchChange)
+  }
+
   private static final com.google.protobuf.Descriptors.Descriptor
     internal_static_com_idklabs_blight_shared_proto_Change_descriptor;
   private static
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_com_idklabs_blight_shared_proto_Change_fieldAccessorTable;
+  private static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_com_idklabs_blight_shared_proto_BatchChange_descriptor;
+  private static
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_com_idklabs_blight_shared_proto_BatchChange_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -625,8 +1318,10 @@ public final class Led {
       "\n\tled.proto\022\037com.idklabs.blight.shared.p" +
       "roto\"N\n\006Change\0225\n\005color\030\001 \002(\0162&.com.idkl" +
       "abs.blight.shared.proto.Color\022\r\n\005value\030\002" +
-      " \002(\005*0\n\005Color\022\007\n\003RED\020\001\022\t\n\005GREEN\020\002\022\010\n\004BLU" +
-      "E\020\003\022\t\n\005WHITE\020\004"
+      " \002(\005\"G\n\013BatchChange\0228\n\007changes\030\001 \003(\0132\'.c" +
+      "om.idklabs.blight.shared.proto.Change*0\n" +
+      "\005Color\022\007\n\003RED\020\001\022\t\n\005GREEN\020\002\022\010\n\004BLUE\020\003\022\t\n\005" +
+      "WHITE\020\004"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
         new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {
@@ -646,6 +1341,12 @@ public final class Led {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_com_idklabs_blight_shared_proto_Change_descriptor,
         new java.lang.String[] { "Color", "Value", });
+    internal_static_com_idklabs_blight_shared_proto_BatchChange_descriptor =
+      getDescriptor().getMessageTypes().get(1);
+    internal_static_com_idklabs_blight_shared_proto_BatchChange_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_com_idklabs_blight_shared_proto_BatchChange_descriptor,
+        new java.lang.String[] { "Changes", });
   }
 
   // @@protoc_insertion_point(outer_class_scope)

@@ -11,3 +11,7 @@ message Change {
     required Color color = 1;
     required int32 value = 2;
 }
+
+message BatchChange {
+    repeated Change changes = 1;
+}

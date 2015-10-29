@@ -38,6 +38,12 @@ public class Node {
             this.ledController.setPwm(message.getColor(), message.getValue());
         });
 
+        this.client.addConsumer(Led.BatchChange.class, (ioSession, message) -> {
+            for (Led.Change change : message.getChangesList()) {
+                this.ledController.setPwm(change.getColor(), change.getValue());
+            }
+        });
+
         this.attitudeConsumer = configureAttitudeConsumer();
         this.remoteConsumer = configureRemoteConsumer(attitudeConsumer);
 

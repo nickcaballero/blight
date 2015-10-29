@@ -175,11 +175,18 @@ h5, h4, h3, h2, h1 {
       background-color: @background;
       white-space: nowrap;
       z-index: 3;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 5px;
+      overflow: hidden;
 
       .buttons {
         pointer-events: auto;
-        float: right;
         white-space: nowrap;
+        position: absolute;
+        right: 3px;
+        top: 3px;
       }
     }
 
@@ -189,6 +196,8 @@ h5, h4, h3, h2, h1 {
     }
 
     .channels {
+      position: relative;
+      top: 25px;
       white-space: nowrap;
       & > * {
         vertical-align: top;

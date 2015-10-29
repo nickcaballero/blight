@@ -1,4 +1,4 @@
-package com.idklabs.blight.master.rest.websocket;
+package com.idklabs.blight.master.rest.websocket.node;
 
 import java.util.Map;
 
@@ -17,13 +17,13 @@ import com.idklabs.blight.master.Node;
 /**
  * Created by nick.caballero on 8/22/15.
  */
-public class NodeSocketServlet extends WebSocketServlet implements WebSocketCreator {
+public class NodeServlet extends WebSocketServlet implements WebSocketCreator {
 
     private final Master master;
     private final Environment environment;
     private final UriTemplate uriTemplate;
 
-    public NodeSocketServlet(Master master, Environment environment) {
+    public NodeServlet(Master master, Environment environment) {
         this.master = master;
         this.environment = environment;
         this.uriTemplate = new UriTemplate("/node/socket/{id}");
@@ -49,7 +49,7 @@ public class NodeSocketServlet extends WebSocketServlet implements WebSocketCrea
     private Object createSocketByNodeId(String id) {
         Node node = master.getNodeById(id);
         if (node != null) {
-            return new NodeSocketEndpoint(master, environment.getObjectMapper(), node);
+            return new NodeEndpoint(master, environment.getObjectMapper(), node);
         } else {
             throw new IllegalArgumentException("Node not found: " + id);
         }

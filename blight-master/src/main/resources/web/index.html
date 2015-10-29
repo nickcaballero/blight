@@ -19,6 +19,8 @@
     <script type="text/javascript"
             src="js/require-config.js"></script>
     <script type="text/javascript"
+            src="app/js/require-config.js"></script>
+    <script type="text/javascript"
             src="js/main.js"></script>
 </head>
 <body>
@@ -31,29 +33,25 @@
 </script>
 
 <div class="toolbox" data-bind="style: {bottom: toolboxCollapsed() ? 'auto' : 0}, scrollbar: true">
-        <h3 data-bind="click: toolboxCollapsed.toggler(), css: {collapsed: toolboxCollapsed()}"
-            class="collapsible header">
-            Toolbox</h3>
+    <h3 data-bind="click: toolboxCollapsed.toggler(), css: {collapsed: toolboxCollapsed()}"
+        class="collapsible header">
+        Toolbox</h3>
 
-        <div data-bind="visible: !toolboxCollapsed()">
-            <div data-bind="foreach: nodeTypes" class="node-type-groups">
-                <div class="node-type-group">
-                    <h4 class="header collapsible"
-                        data-bind="text: type, click: collapsed.toggler(), css: {collapsed: collapsed()}"></h4>
+    <div data-bind="visible: !toolboxCollapsed()">
+        <div data-bind="foreach: nodeTypes" class="node-type-groups">
+            <div class="node-type-group">
+                <h4 class="header collapsible"
+                    data-bind="text: type, click: collapsed.toggler(), css: {collapsed: collapsed()}"></h4>
 
-                    <div data-bind="foreach: nodes, visible: !collapsed()" class="node-group-types">
-                        <div data-bind="click: $root.addNodeOfType, qtip: {template: '#node-type-help-template'}"
-                             class="node-type">
-                            <h5 data-bind="text: name" class="header"></h5>
-                        </div>
+                <div data-bind="foreach: nodes, visible: !collapsed()" class="node-group-types">
+                    <div data-bind="click: $parent.addNode, qtip: {template: '#node-type-help-template'}"
+                         class="node-type">
+                        <h5 data-bind="text: name || id" class="header"></h5>
                     </div>
                 </div>
             </div>
-            <div class="tools">
-                <button data-bind="click: reload">Reload Nodes</button>
-                <button data-bind="click: addBox">Add Box</button>
-            </div>
         </div>
+    </div>
 </div>
 <div data-bind="jointDiagram: _.assign({initialX: 150, initialMargin: 20}, pipeline)"
      style="position: absolute; top: 0; left: 0; height: 100%; width: 100%;"></div>

@@ -1,21 +1,26 @@
 package com.idklabs.blight.master.websocket;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.collect.Maps;
+import org.eclipse.jetty.websocket.api.Session;
+import org.eclipse.jetty.websocket.api.annotations.OnWebSocketMessage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import java.lang.reflect.Method;
+import java.lang.reflect.Type;
 import java.util.Map;
 import java.util.Set;
 
-import org.eclipse.jetty.websocket.api.annotations.OnWebSocketMessage;
-import org.reflections.ReflectionUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.collect.Maps;
+import static org.reflections.ReflectionUtils.getMethods;
+import static org.reflections.ReflectionUtils.withAnnotation;
 
 /**
  * Created by nick.caballero on 8/22/15.
@@ -27,10 +32,12 @@ public class AbstractEndpoint {
     protected final Logger logger = LoggerFactory.getLogger(getClass());
     protected final ObjectMapper objectMapper;
 
+    private Session session;
+
+    @SuppressWarnings("unchecked")
     public AbstractEndpoint(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
-        Set<Method> methods = ReflectionUtils.getMethods(getClass(),
-                        ReflectionUtils.withAnnotation(Handler.class));
+        Set<Method> methods = getMethods(getClass(), withAnnotation(Handler.class));
         handlerMap = Maps.newHashMapWithExpectedSize(methods.size());
         methods.forEach(method -> {
             Handler annotation = method.getAnnotation(Handler.class);
@@ -42,17 +49,44 @@ public class AbstractEndpoint {
         });
     }
 
+    protected void setSession(Session session) {
+        this.session = session;
+    }
+
+    protected Session getSession() {
+        return session;
+    }
+
+    protected void sendMessage(Object object) throws IOException {
+        String message = objectMapper.writeValueAsString(object);
+        session.getRemote().sendString(message);
+    }
+
     @OnWebSocketMessage
     public void onMessage(String text) throws Exception {
         try {
             String[] message = text.split("\\|", 2);
             Method method = handlerMap.get(message[0]);
-            Class<?> expectedType = method.getParameterTypes()[0];
-            Object object = objectMapper.readValue(message[1], expectedType);
-            method.invoke(this, object);
+            Type[] parameterTypes = method.getGenericParameterTypes();
+            if (parameterTypes.length > 0) {
+                Type expectedType = parameterTypes[0];
+                Object object = objectMapper.readValue(message[1], asTypeReference(expectedType));
+                method.invoke(this, object);
+            } else {
+                method.invoke(this);
+            }
         } catch (Exception e) {
             logger.error("Encountered error while handling message", e);
         }
+    }
+
+    private TypeReference asTypeReference(final Type expectedType) {
+        return new TypeReference<Object> () {
+            @Override
+            public Type getType() {
+                return expectedType;
+            }
+        };
     }
 
     @Documented

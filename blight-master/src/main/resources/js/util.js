@@ -3,6 +3,8 @@
  */
 define(['lodash', 'rx', 'knockout'], function (_, Rx, ko) {
 
+    'use strict';
+
     ko.observable.fn.toggler = function () {
         return () => this(!this());
     };
@@ -55,9 +57,7 @@ define(['lodash', 'rx', 'knockout'], function (_, Rx, ko) {
     };
 
     return {
-        socketRequest: function (socket, type, data) {
-            socket.send(type + '|' + JSON.stringify(data));
-        },
+        socketRequest: (type, data) => type + '|' + JSON.stringify(data),
         bindStreams: function (incoming, outgoing, process) {
             process = process || _.identity;
             incoming.subscribe(function (data) {

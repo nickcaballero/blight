@@ -4,14 +4,12 @@
 define([
     'lodash',
     './util/echo',
-    './util/graph',
     './util/scale',
     './util/math',
     './util/bool',
-    './util/stream'], function (_, echo, graph, scale, math, bool, stream) {
+    './util/stream'], function (_, echo, scale, math, bool, stream) {
     var types = {
-        echo: echo,
-        graph: graph
+        echo: echo
     };
     _.assign(types, _.mapKeys(scale, function (v, k) {
         return 'scale.' + k;

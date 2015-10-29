@@ -1,16 +1,5 @@
 package com.idklabs.blight.master.server;
 
-import java.net.InetSocketAddress;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ThreadFactory;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.BiConsumer;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.google.common.base.Predicate;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -18,7 +7,6 @@ import com.google.protobuf.Message;
 import com.idklabs.blight.master.Master;
 import com.idklabs.blight.shared.MessageConsumer;
 import com.idklabs.blight.shared.PipelineUtil;
-
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
@@ -30,6 +18,16 @@ import io.netty.channel.udt.nio.NioUdtProvider;
 import io.netty.handler.logging.LogLevel;
 import io.netty.handler.logging.LoggingHandler;
 import io.netty.util.concurrent.DefaultThreadFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.net.InetSocketAddress;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BiConsumer;
 
 /**
  * Created by nick.caballero on 8/20/15.
@@ -64,14 +62,14 @@ public class Server implements MessageConsumer<Client> {
         bindState = new AtomicBoolean();
 
         boot.group(acceptGroup, connectGroup).channelFactory(NioUdtProvider.BYTE_ACCEPTOR)
-                        .option(ChannelOption.SO_BACKLOG, 10)
-                        .handler(new LoggingHandler(LogLevel.TRACE))
-                        .childHandler(new ChannelInitializer<Channel>() {
-                            @Override
-                            public void initChannel(final Channel ch) throws Exception {
-                                initializeChannel(ch);
-                            }
-                        });
+                .option(ChannelOption.SO_BACKLOG, 10)
+                .handler(new LoggingHandler(LogLevel.TRACE))
+                .childHandler(new ChannelInitializer<Channel>() {
+                    @Override
+                    public void initChannel(final Channel ch) throws Exception {
+                        initializeChannel(ch);
+                    }
+                });
     }
 
     private void initializeChannel(Channel ch) throws Exception {
@@ -137,6 +135,6 @@ public class Server implements MessageConsumer<Client> {
     public void addConsumer(Predicate<Message> predicate, BiConsumer<Client, Message> consumer) {
         consumers.put(predicate, consumer);
         clients.stream().map(Client::getHandler)
-                        .forEach(clientHandler -> clientHandler.addConsumer(predicate, consumer));
+                .forEach(clientHandler -> clientHandler.addConsumer(predicate, consumer));
     }
 }

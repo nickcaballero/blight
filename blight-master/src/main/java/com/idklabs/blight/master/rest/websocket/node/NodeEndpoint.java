@@ -1,6 +1,7 @@
-package com.idklabs.blight.master.rest.websocket;
+package com.idklabs.blight.master.rest.websocket.node;
 
 import java.io.IOException;
+import java.util.List;
 
 import com.idklabs.blight.master.websocket.AbstractEndpoint;
 import com.idklabs.blight.shared.proto.Led;
@@ -20,15 +21,14 @@ import com.idklabs.blight.shared.consume.TypedConsumeRequest;
  * Created by nick.caballero on 8/22/15.
  */
 @WebSocket
-public class NodeSocketEndpoint extends AbstractEndpoint {
+public class NodeEndpoint extends AbstractEndpoint {
 
     private final Master master;
     private final Node node;
 
-    private Session session;
     private TypedConsumeRequest request;
 
-    public NodeSocketEndpoint(Master master, ObjectMapper objectMapper, Node node) {
+    public NodeEndpoint(Master master, ObjectMapper objectMapper, Node node) {
         super(objectMapper);
         this.master = master;
         this.node = node;
@@ -37,14 +37,13 @@ public class NodeSocketEndpoint extends AbstractEndpoint {
     @Subscribe
     public void handleReadingEvent(NodeConsumeResponse nodeConsumeResponse) throws IOException {
         if (node == nodeConsumeResponse.getNode()) {
-            String message = objectMapper.writeValueAsString(nodeConsumeResponse.getResponse());
-            session.getRemote().sendString(message);
+            sendMessage(nodeConsumeResponse.getResponse());
         }
     }
 
     @OnWebSocketConnect
     public void onConnect(Session session) {
-        this.session = session;
+        setSession(session);
         master.getSensorReadingEventBus().register(this);
     }
 
@@ -67,7 +66,8 @@ public class NodeSocketEndpoint extends AbstractEndpoint {
     }
 
     @Handler("color")
-    public void handleColorRequest(Led.Change colorChange) {
-        node.getClient().write(colorChange);
+    public void handleColorRequest(List<Led.Change> changes) {
+        Led.BatchChange batchChange = Led.BatchChange.newBuilder().addAllChanges(changes).build();
+        node.getClient().write(batchChange);
     }
 }

@@ -4,9 +4,9 @@
 define([
     'd3',
     'lodash',
-    '../node',
+    'pipeline/nodes/node',
     'pipeline/channel',
-    'text!../templates/graph.html',
+    'text!./templates/graph.html',
     'handlers/chart'
 ], function (d3, _, node, channel, template) {
     var type = node.Node.subclass('Graph', (prototype, _pof, _pom, _pif) => {

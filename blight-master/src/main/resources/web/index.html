@@ -26,7 +26,7 @@
 <body>
 
 <script type="text/html" id="node-type-help-template">
-    <div data-bind="html: $data.help || module"></div>
+    <div data-bind="html: $data.help || $data.type"></div>
 </script>
 <script type="text/html" id="node-help-template">
     <div data-bind="html: item.getHelp()"></div>
@@ -41,7 +41,7 @@
         <div data-bind="foreach: nodeTypes" class="node-type-groups">
             <div class="node-type-group">
                 <h4 class="header collapsible"
-                    data-bind="text: type, click: collapsed.toggler(), css: {collapsed: collapsed()}"></h4>
+                    data-bind="text: category, click: collapsed.toggler(), css: {collapsed: collapsed()}"></h4>
 
                 <div data-bind="foreach: nodes, visible: !collapsed()" class="node-group-types">
                     <div data-bind="click: $parent.addNode, qtip: {template: '#node-type-help-template'}"

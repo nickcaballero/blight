@@ -53,15 +53,8 @@ define([
             return input && output && input.accept(output);
         };
 
-        this.addNode = function (module, init) {
-            if (typeof module == 'object') {
-                self.items.push(module);
-            } else {
-                require([module], function (module) {
-                    var constructor = init ? module[init] : module;
-                    self.items.push(new constructor());
-                });
-            }
+        this.addNode = function (module) {
+            self.items.push(module);
         };
 
         this.remove = function (item) {

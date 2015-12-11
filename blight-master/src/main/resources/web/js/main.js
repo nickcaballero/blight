@@ -7,10 +7,11 @@ require([
     'pipeline/main',
     'pipeline/nodes/util',
     'pipeline/nodes/box',
+    'support/main',
     'handlers/qtip',
     'handlers/scrollbar',
     'handlers/jointDiagram',
-    'rx-dom'], function ($, ko, _, util, Rx, pipeline, utilNodes, boxNode) {
+    'rx-dom'], function ($, ko, _, util, Rx, pipeline, utilNodes, boxNode, supportNodes) {
 
     var vm = {};
     vm._ = _;
@@ -18,24 +19,29 @@ require([
 
     vm.pipeline = new pipeline.Pipeline();
     vm.addNodeOfType = function (type) {
-        vm.pipeline.addNode('pipeline/nodes/' + type.module, type.init);
+        vm.pipeline.addNode(new type.type());
     };
 
     vm.nodeTypes = [];
 
-    _.forOwn(utilNodes, (v, k) => {
-        vm.nodeTypes.push({
-            module: 'util',
-            init: k,
-            help: v.getHelp(),
-            type: (v.getCategory || _.constant('util'))(),
-            name: _.capitalize(k)
+    function populateNodeTypes(nodes, type) {
+        _.forOwn(nodes, (v, k) => {
+            vm.nodeTypes.push({
+                init: k,
+                type: v,
+                help: v.getHelp(),
+                category: (v.getCategory || _.constant(type))(),
+                name: _.capitalize(k)
+            });
         });
-    });
+    }
 
-    vm.nodeTypes = _.values(_.mapValues(_.groupBy(vm.nodeTypes, 'type'), function (nodes, name) {
+    populateNodeTypes(utilNodes, 'util');
+    populateNodeTypes(supportNodes, 'support');
+
+    vm.nodeTypes = _.values(_.mapValues(_.groupBy(vm.nodeTypes, 'category'), function (nodes, category) {
         return {
-            type: name,
+            category: category,
             collapsed: ko.observable(true),
             addNode: vm.addNodeOfType,
             visible: _.constant(true),
@@ -44,7 +50,7 @@ require([
     }));
 
     vm.nodeTypes.push({
-        type: 'box',
+        category: 'box',
         collapsed: ko.observable(true),
         visible: (node) => _.find(pipeline.items(), (item) => item.getId() === node.id),
         addNode: (node) => {

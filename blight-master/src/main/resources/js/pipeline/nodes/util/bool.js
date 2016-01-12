@@ -9,7 +9,7 @@ define(['lodash', 'rx', './common', '../node', 'pipeline/channel'], (_, Rx, comm
         and: (a, b) => a && b ? 1 : 0,
         or: (a, b) => a || b ? 1 : 0
     }, (boolFn, name) => {
-        var nodeType = common.buildFnType('Bool', name, boolFn);
+        var nodeType = common.buildFnType(name, boolFn);
         nodeType.getHelp = () => 'Basic ' + name + ' function: ' + boolFn;
         nodeType.getCategory = () => 'bool.op';
         nodeTypes[name] = nodeType;
@@ -21,19 +21,31 @@ define(['lodash', 'rx', './common', '../node', 'pipeline/channel'], (_, Rx, comm
 
             var ifStream = node.addPlainInputChannel(_pof, 'if', this, true,
                 channel.buildObservedStream(channel.observables.distinctInts)).getStream();
-            var valueStream = node.addPlainInputChannel(_pof, 'value', this, true).getStream();
-            var outStream = node.addPlainOutputChannel(_pof, 'out', this, true).getStream();
+            var thenStream = node.addPlainInputChannel(_pof, 'then', this, true).getStream();
+            var elseStream = node.addPlainInputChannel(_pof, 'else', this, true).getStream();
+            var outStream = node.addPlainOutputChannel(_pof, 'out', this, false).getStream();
 
-            var disposable;
+            var satisfied = false;
+            var thenValue = undefined;
+            var elseValue = undefined;
+            _pof(this).disposable.add(thenStream.subscribe(v=> {
+                thenValue = v;
+                if (satisfied) {
+                    outStream.onNext(v);
+                }
+            }));
+            _pof(this).disposable.add(elseStream.subscribe(v=> {
+                elseValue = v;
+                if (!satisfied) {
+                    outStream.onNext(v);
+                }
+            }));
 
             _pof(this).disposable.add(ifStream
                 .distinctUntilChanged()
-                .subscribe(v => {
-                    if (v) {
-                        disposable = valueStream.subscribe(outStream);
-                    } else if (disposable) {
-                        disposable.dispose();
-                    }
+                .subscribe(v=> {
+                    satisfied = !!v;
+                    outStream.onNext(satisfied ? thenValue : elseValue);
                 }));
         };
     });

@@ -1,5 +1,17 @@
 package com.idklabs.blight.integration;
 
+import com.google.common.collect.Iterables;
+import com.google.common.util.concurrent.AbstractFuture;
+import com.idklabs.blight.master.Master;
+import com.idklabs.blight.master.model.Node;
+import com.idklabs.blight.node.AbstractNodeTest;
+import com.idklabs.blight.node.client.Client;
+import org.junit.After;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Ignore;
+import org.mockito.Mockito;
+
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
@@ -9,19 +21,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
-
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.mockito.Mockito;
-
-import com.google.common.collect.Iterables;
-import com.google.common.util.concurrent.AbstractFuture;
-import com.idklabs.blight.master.Master;
-import com.idklabs.blight.master.Node;
-import com.idklabs.blight.node.AbstractNodeTest;
-import com.idklabs.blight.node.client.impl.Client;
 
 /**
  * Created by nick.caballero on 8/24/15.
@@ -39,7 +38,7 @@ public class AbstractIntegrationTest extends AbstractNodeTest {
 
         ServerSocket tempSocket = new ServerSocket(0);
         serverAddress = new InetSocketAddress(InetAddress.getLocalHost(),
-                        tempSocket.getLocalPort());
+                tempSocket.getLocalPort());
         tempSocket.close();
 
         master = new Master(serverAddress);
@@ -47,7 +46,9 @@ public class AbstractIntegrationTest extends AbstractNodeTest {
 
     @After
     public void tearDown() throws Exception {
-        master.stop();
+        if (master != null) {
+            master.stop();
+        }
     }
 
     protected void startServer() throws Exception {
@@ -66,8 +67,8 @@ public class AbstractIntegrationTest extends AbstractNodeTest {
     }
 
     @Override
-    protected Client getClient() throws Exception {
-        return Mockito.spy(new Client());
+    protected Client mockClient() throws Exception {
+        return Mockito.spy(Client.class);
     }
 
     protected Node getConnectedNode() {
@@ -89,7 +90,7 @@ public class AbstractIntegrationTest extends AbstractNodeTest {
         return new AbstractFuture<Boolean>() {
             @Override
             public Boolean get(long timeout, TimeUnit unit)
-                            throws InterruptedException, TimeoutException, ExecutionException {
+                    throws InterruptedException, TimeoutException, ExecutionException {
                 synchronized (test) {
                     test.wait(unit.toMillis(timeout));
                 }

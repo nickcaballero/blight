@@ -1,11 +1,18 @@
 package com.idklabs.blight.node;
 
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.anyInt;
-import static org.mockito.Mockito.*;
-
-import java.io.IOException;
-
+import com.idklabs.blight.node.client.Client;
+import com.idklabs.blight.node.gyro.Axis;
+import com.idklabs.blight.node.gyro.DeviceController;
+import com.idklabs.blight.node.i2c.BarometerDevice;
+import com.idklabs.blight.node.i2c.axis.AccelerometerDevice;
+import com.idklabs.blight.node.i2c.axis.GyroDevice;
+import com.idklabs.blight.node.i2c.axis.MagnetometerDevice;
+import com.pi4j.io.i2c.I2CBus;
+import com.pi4j.io.i2c.I2CDevice;
+import com.pi4j.jni.I2C;
+import com.pi4j.util.NativeLibraryLoader;
+import com.pi4j.wiringpi.Gpio;
+import com.pi4j.wiringpi.SoftPwm;
 import org.junit.Before;
 import org.junit.runner.RunWith;
 import org.powermock.api.mockito.PowerMockito;
@@ -14,19 +21,14 @@ import org.powermock.modules.junit4.PowerMockRunner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.idklabs.blight.node.client.impl.Client;
-import com.idklabs.blight.node.gyro.AttitudeController;
-import com.idklabs.blight.node.gyro.Axis;
-import com.idklabs.blight.node.gyro.device.BarometerDevice;
-import com.idklabs.blight.node.gyro.device.axis.AccelerometerDevice;
-import com.idklabs.blight.node.gyro.device.axis.GyroDevice;
-import com.idklabs.blight.node.gyro.device.axis.MagnetometerDevice;
-import com.pi4j.io.i2c.I2CBus;
-import com.pi4j.io.i2c.I2CDevice;
-import com.pi4j.jni.I2C;
-import com.pi4j.util.NativeLibraryLoader;
-import com.pi4j.wiringpi.Gpio;
-import com.pi4j.wiringpi.SoftPwm;
+import java.io.IOException;
+
+import static org.mockito.Matchers.any;
+import static org.mockito.Matchers.anyInt;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.when;
 
 /**
  * Created by nick.caballero on 8/20/15.
@@ -45,7 +47,7 @@ public abstract class AbstractNodeTest {
     protected AccelerometerDevice accelerometerDevice;
     protected LedController ledController;
     protected Client client;
-    protected AttitudeController attitudeController;
+    protected DeviceController deviceController;
 
     @Before
     public void setUp() throws Exception {
@@ -62,33 +64,40 @@ public abstract class AbstractNodeTest {
         gyroDevice = spy(new GyroDevice(bus));
         magnetometerDevice = spy(new MagnetometerDevice(bus));
 
-        NodeFactory nodeFactory = spy(new NodeFactory(bus, earthAxis));
+        NodeConfiguration configuration = mockNodeConfiguration();
+        doReturn(earthAxis).when(configuration).getAxis();
+
+        NodeFactory nodeFactory = spy(new NodeFactory(bus, configuration));
         doReturn(barometerDevice).when(nodeFactory).getBarometerDevice();
         doReturn(accelerometerDevice).when(nodeFactory).getAccelerometerDevice();
         doReturn(gyroDevice).when(nodeFactory).getGyroDevice();
         doReturn(magnetometerDevice).when(nodeFactory).getMagnetometerDevice();
 
-        ledController = getLedController();
+        ledController = mockLedController();
         doReturn(ledController).when(nodeFactory).getLedController();
 
-        attitudeController = getAttitudeController();
-        doReturn(attitudeController).when(nodeFactory).getAttitudeController();
+        deviceController = mockDeviceController();
+        doReturn(deviceController).when(nodeFactory).getAttitudeController();
 
-        client = getClient();
+        client = mockClient();
         doReturn(client).when(nodeFactory).getClient();
 
         node = nodeFactory.getNode();
+    }
+
+    private NodeConfiguration mockNodeConfiguration() throws Exception {
+        return spy(new NodeConfiguration(new String[]{}));
     }
 
     protected BarometerDevice mockBarometerDevice(I2CBus bus) throws Exception {
         return spy(new BarometerDevice(bus, BarometerDevice.Mode.ULTRA_LOW_POWER));
     }
 
-    protected Client getClient() throws Exception {
+    protected Client mockClient() throws Exception {
         return mock(Client.class);
     }
 
-    protected LedController getLedController() {
+    protected LedController mockLedController() {
         return spy(new LedController(NodeRunner.DEFAULT_LED_PINS, 100));
     }
 
@@ -108,9 +117,9 @@ public abstract class AbstractNodeTest {
         return device;
     }
 
-    public AttitudeController getAttitudeController() throws IOException {
-        AttitudeController attitudeController = new AttitudeController(gyroDevice, barometerDevice,
-                        accelerometerDevice, magnetometerDevice, earthAxis);
-        return spy(attitudeController);
+    public DeviceController mockDeviceController() throws IOException {
+        DeviceController deviceController = new DeviceController(gyroDevice, barometerDevice,
+                accelerometerDevice, magnetometerDevice);
+        return spy(deviceController);
     }
 }

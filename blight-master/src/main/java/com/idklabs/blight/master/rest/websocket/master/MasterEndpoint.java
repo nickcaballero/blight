@@ -3,8 +3,8 @@ package com.idklabs.blight.master.rest.websocket.master;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.eventbus.Subscribe;
 import com.idklabs.blight.master.Master;
-import com.idklabs.blight.master.Node;
-import com.idklabs.blight.master.server.event.NodeConnection;
+import com.idklabs.blight.master.model.Node;
+import com.idklabs.blight.master.model.event.NodeConnection;
 import com.idklabs.blight.master.websocket.AbstractEndpoint;
 import org.eclipse.jetty.websocket.api.Session;
 import org.eclipse.jetty.websocket.api.annotations.OnWebSocketClose;
@@ -12,7 +12,6 @@ import org.eclipse.jetty.websocket.api.annotations.OnWebSocketConnect;
 import org.eclipse.jetty.websocket.api.annotations.WebSocket;
 
 import java.io.IOException;
-import java.util.Collection;
 
 /**
  * Created by nick.caballero on 8/22/15.

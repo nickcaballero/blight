@@ -1,5 +1,6 @@
 package com.idklabs.blight.integration;
 
+import com.idklabs.blight.node.LedController;
 import org.junit.Test;
 import org.mockito.Mockito;
 
@@ -14,13 +15,15 @@ public class LedChangeTest extends AbstractIntegrationTest {
     public void testLedChange() throws Exception {
         start();
 
-        int value = NodeRunner.DEFAULT_LED_RANGE;
+        LedController ledController = node.getLedController();
+        int limit = ledController.getRange();
+
         Led.Change.Builder message = Led.Change.newBuilder();
         message.setColor(Led.Color.RED);
-        message.setValue(value);
+        message.setValue(limit);
         getConnectedNode().getClient().write(message.build());
 
-        Mockito.verify(ledController).setPwm(Led.Color.RED, value);
+        Mockito.verify(ledController).setPwm(Led.Color.RED, limit);
     }
 
 }

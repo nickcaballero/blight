@@ -20,7 +20,7 @@ public class LedControllerTest extends AbstractNodeTest {
     private final int range = 100;
 
     @Override
-    protected LedController getLedController() {
+    protected LedController mockLedController() {
         return Mockito.spy(new LedController(ledPins, range));
     }
 

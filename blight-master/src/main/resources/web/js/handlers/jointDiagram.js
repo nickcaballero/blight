@@ -274,13 +274,6 @@ define([
             config.items.subscribe(function (data) {
                 reloading = true;
 
-                var previousPositions = graph.getElements().map(element => {
-                    return {
-                        position: element.get('position'),
-                        item: element.get('item')
-                    };
-                });
-
                 graph.clear();
                 itemMap = {};
                 elementMap = {};
@@ -288,8 +281,7 @@ define([
                 let repositionElements = [];
 
                 var elements = data.map(function (item, i) {
-                    var position = _.find(previousPositions, _.flow(_.property('item'), util.exactPredicate(item)));
-                    position = _.get(position, 'position');
+                    var position = _.get(item.ui, 'position');
                     if (position && position.generated) {
                         position = undefined;
                     }
@@ -298,7 +290,10 @@ define([
                         item: item,
                         template: config.template(item),
                         position: position,
-                        size: config.size(item)(),
+                        size: {
+                            height: 10,
+                            width: 10
+                        },
                         inPorts: config.inPorts(item),
                         outPorts: config.outPorts(item),
                         linkInterpolator: d3.interpolate(colorScale(i % 10), 'white')
@@ -397,6 +392,9 @@ define([
                 updateCollisions(cell);
                 if (!cell.isLink()) {
                     var position = cell.get('position');
+                    var item = cell.get('item');
+                    var ui = item.ui || (item.ui = {});
+                    ui.position = position;
                     delete position[position.initial ? 'initial' : 'generated'];
                 }
             });

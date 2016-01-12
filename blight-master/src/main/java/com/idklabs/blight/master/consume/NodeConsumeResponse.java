@@ -1,6 +1,6 @@
 package com.idklabs.blight.master.consume;
 
-import com.idklabs.blight.master.Node;
+import com.idklabs.blight.master.model.Node;
 import com.idklabs.blight.shared.proto.Consume;
 
 /**

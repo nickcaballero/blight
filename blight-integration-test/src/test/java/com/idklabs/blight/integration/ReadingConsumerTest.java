@@ -19,7 +19,7 @@ public class ReadingConsumerTest extends AbstractIntegrationTest {
         start();
 
         Future<Boolean> future = lockingTest(test -> {
-            master.getServer().addConsumer(Consume.Response.class, (client, response) -> {
+            master.addConsumer(Consume.Response.class, (client, response) -> {
                 Assert.assertTrue(response.hasAttitude());
                 test.accept(true);
             });
@@ -44,7 +44,7 @@ public class ReadingConsumerTest extends AbstractIntegrationTest {
         Assert.assertTrue(!node.hasRemoteConsumer());
     }
 
-    protected void sendConsumeRequest(int rate, Consume.Request.Type... types) {
+    protected void sendConsumeRequest(int rate, Consume.Request.Type... types) throws Exception {
         Consume.Request.Builder builder = Consume.Request.newBuilder();
         builder.addAllTypes(Arrays.asList(types));
         builder.setRate(rate);

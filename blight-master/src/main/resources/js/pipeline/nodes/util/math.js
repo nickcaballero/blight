@@ -17,14 +17,14 @@ define([
     Object.getOwnPropertyNames(Math).forEach((name) => {
         var mathFn = Math[name];
         if (_.isFunction(mathFn) && mathFn.length) {
-            var nodeType = common.buildFnType('Math', name, mathFn, xVar);
+            var nodeType = common.buildFnType(name, mathFn, xVar);
             var doc = _.find(docs.results.collection1, (item) => item.title.indexOf('Math.' + name) != -1);
             nodeType.getHelp = () => {
                 var d = doc && doc.description;
                 return d ? _.isArray(d) ? d.join(' ') : d : '';
             };
             nodeType.getCategory = () => 'math.adv';
-            nodeTypes[name] = nodeType;
+            nodeTypes[nodeType.name] = nodeType;
         }
     });
 
@@ -41,7 +41,7 @@ define([
         le: (a, b) => a <= b ? 1 : 0,
         eq: (a, b) => a == b ? 1 : 0
     }, (mathFn, name) => {
-        var nodeType = common.buildFnType('Math', name, mathFn);
+        var nodeType = common.buildFnType(name, mathFn);
         nodeType.getHelp = () => 'Basic ' + name + ' function: ' + mathFn;
         nodeType.getCategory = () => 'math.op';
         nodeTypes[name] = nodeType;
@@ -53,7 +53,7 @@ define([
         and: (a, b) => a && b ? 1 : 0,
         or: (a, b) => a || b ? 1 : 0
     }, (boolFn, name) => {
-        var nodeType = common.buildFnType('Bool', name, boolFn);
+        var nodeType = common.buildFnType(name, boolFn);
         nodeType.getHelp = () => 'Basic ' + name + ' function: ' + boolFn;
         nodeType.getCategory = () => 'bool.op';
         nodeTypes[name] = nodeType;

@@ -19,6 +19,7 @@ import io.dropwizard.Configuration;
  * Created by nick.caballero on 8/21/15.
  */
 public class MasterConfiguration extends Configuration {
+
     @Min(1)
     private int port;
     @Min(1)

@@ -4,7 +4,8 @@ import java.util.Collection;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import com.idklabs.blight.master.Node;
+import com.google.common.base.Throwables;
+import com.idklabs.blight.master.model.Node;
 import com.idklabs.blight.shared.consume.ConsumeRequestHandler;
 import com.idklabs.blight.shared.consume.TypedConsumeRequest;
 import com.idklabs.blight.shared.proto.Consume;
@@ -41,9 +42,17 @@ public class NodeConsumeController extends ConsumeRequestHandler<TypedConsumeReq
             builder.addAllTypes(types);
             Consume.Request request = builder.build();
 
-            LOGGER.debug("Sending consume request for node {}: {}", node, request);
-            node.getClient().write(request);
+            LOGGER.debug("Sending consume request for node {}: {}", getNode(), request);
+            try {
+                getNode().getClient().write(request);
+            } catch (Exception e) {
+                Throwables.propagate(e);
+            }
         }
+    }
+
+    protected Node getNode() {
+        return node;
     }
 
 }

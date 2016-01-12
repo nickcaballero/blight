@@ -54,7 +54,8 @@ define([
      * @param scaleFn
      */
     function makeScale(name, channelNames, scaleFn) {
-        var linearType = basicScaleType.subclass(_.capitalize(name) + 'Scale', (prototype) => {
+        const typeName = _.capitalize(name) + 'Scale';
+        var linearType = basicScaleType.subclass(typeName, (prototype) => {
             prototype.init = function () {
                 var channels = _.map(channelNames, n => new channel.Channel(n, this, true));
                 prototype.super.init.call(this, channels, scaleFn);
@@ -62,7 +63,7 @@ define([
         });
         linearType.getHelp = () => 'See d3 for ' + name;
         linearType.getCategory = () => 'scale';
-        scaleTypes[name] = linearType;
+        scaleTypes[typeName] = linearType;
     }
 
     makeScale('linear', [], (dl, dh, rl, rh) => d3.scale.linear().domain([dl, dh]).range([rl, rh]));

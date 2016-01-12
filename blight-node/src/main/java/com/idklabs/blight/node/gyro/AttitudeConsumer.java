@@ -1,25 +1,31 @@
 package com.idklabs.blight.node.gyro;
 
-import java.util.concurrent.atomic.AtomicLong;
-
+import com.google.common.base.Throwables;
+import com.idklabs.blight.node.NodeConfiguration;
+import com.idklabs.blight.node.ahrs.Ahrs;
+import com.idklabs.blight.shared.consume.ConsumeRequest;
+import com.idklabs.blight.shared.consume.ConsumeRequestHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.idklabs.blight.shared.consume.ConsumeRequest;
-import com.idklabs.blight.shared.consume.ConsumeRequestHandler;
+import java.lang.reflect.Constructor;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Created by nick.caballero on 8/21/15.
  */
-public class AttitudeConsumer extends ConsumeRequestHandler<ConsumeRequest>implements Runnable {
+public class AttitudeConsumer extends ConsumeRequestHandler<ConsumeRequest> implements Runnable {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AttitudeConsumer.class);
 
-    private final AttitudeController controller;
+    private final DeviceController controller;
+    private final NodeConfiguration configuration;
     private final AtomicLong consumptionRate;
+    private Ahrs ahrs;
 
-    public AttitudeConsumer(AttitudeController controller) {
+    public AttitudeConsumer(DeviceController controller, NodeConfiguration configuration) {
         this.controller = controller;
+        this.configuration = configuration;
         this.consumptionRate = new AtomicLong(0);
     }
 
@@ -28,13 +34,37 @@ public class AttitudeConsumer extends ConsumeRequestHandler<ConsumeRequest>imple
         while (!Thread.interrupted()) {
             try {
                 long rate = getSynchronizedRate();
+                initializeAhrs(rate);
+
                 controller.readValues();
+                ahrs.update(
+                        controller.getGyroX(), controller.getGyroY(), controller.getGyroZ(),
+                        controller.getAccX(), controller.getAccY(), controller.getAccZ(),
+                        controller.getMagX(), controller.getMagY(), controller.getMagZ());
+
                 Thread.sleep(rate);
             } catch (InterruptedException e) {
                 //
             } catch (Exception e) {
                 LOGGER.error("Encountered error while consuming gyro readings", e);
             }
+        }
+    }
+
+    private void initializeAhrs(long rate) {
+        if (ahrs == null || ahrs.getSamplePeriod() != rate) {
+            ahrs = createAhrs(rate);
+            ahrs.reset();
+        }
+    }
+
+    private Ahrs createAhrs(long rate) {
+        Class<? extends Ahrs> ahrsClass = configuration.getAhrsClass();
+        try {
+            Constructor<? extends Ahrs> constructor = ahrsClass.getConstructor(Long.TYPE);
+            return constructor.newInstance(rate);
+        } catch (Exception e) {
+            throw Throwables.propagate(e);
         }
     }
 
@@ -68,5 +98,13 @@ public class AttitudeConsumer extends ConsumeRequestHandler<ConsumeRequest>imple
     public void stopConsuming() {
         requests.clear();
         handleRequestUpdate();
+    }
+
+    public Ahrs getAhrs() {
+        return ahrs;
+    }
+
+    public DeviceController getController() {
+        return controller;
     }
 }

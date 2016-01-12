@@ -30,20 +30,6 @@ define([
 
         this.template = (node) => node.getTemplate();
 
-        this.position = function () {
-            return ko.observable({
-                x: 0,
-                y: 0
-            });
-        };
-
-        this.size = function () {
-            return ko.observable({
-                height: 10,
-                width: 10
-            });
-        };
-
         this.inPorts = (item) => portIds(item.getInputs());
         this.outPorts = (item) => portIds(item.getOutputs());
 

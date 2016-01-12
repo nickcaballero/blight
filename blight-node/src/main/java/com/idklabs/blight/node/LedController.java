@@ -31,6 +31,10 @@ public class LedController {
         }
     }
 
+    public int getRange() {
+        return range;
+    }
+
     public void setPwm(Color color, int value) {
         if (value > range || value < 0) {
             throw new IllegalArgumentException("Value is outside of range - " + value);

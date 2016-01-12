@@ -44,7 +44,7 @@ define(['knockout',
         });
     }
 
-    return node.Node.subclass('BoxNode', function (prototype, _pof, _pom, _pif) {
+    const type = node.Node.subclass('BoxNode', function (prototype, _pof, _pom, _pif) {
 
         prototype.init = function (box, incoming, outgoing) {
             prototype.super.init.call(this);
@@ -66,9 +66,7 @@ define(['knockout',
         prototype.getName = function () {
             return 'BOX ' + this.getId();
         };
-
-        prototype.isRemovable = function () {
-            return false;
-        };
     });
+    type.getCategory = () => 'box';
+    return type;
 });

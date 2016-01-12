@@ -1,6 +1,7 @@
 package com.idklabs.blight.shared;
 
 import com.google.protobuf.GeneratedMessage;
+import com.idklabs.blight.shared.netty.ProtocolBufferChannelHandlerFactory;
 import com.idklabs.blight.shared.proto.Infra;
 import io.netty.channel.ChannelPipeline;
 import io.netty.handler.codec.compression.SnappyFramedDecoder;

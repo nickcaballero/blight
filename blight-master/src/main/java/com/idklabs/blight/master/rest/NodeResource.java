@@ -4,9 +4,10 @@ import java.util.Collection;
 
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
 
 import com.idklabs.blight.master.Master;
-import com.idklabs.blight.master.Node;
+import com.idklabs.blight.master.model.Node;
 
 /**
  * Created by nick.caballero on 8/21/15.
@@ -21,6 +22,7 @@ public class NodeResource {
     }
 
     @GET
+    @Produces("application/json")
     public Collection<Node> getNodes() {
         return master.getNodes();
     }

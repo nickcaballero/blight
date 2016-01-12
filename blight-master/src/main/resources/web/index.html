@@ -44,12 +44,17 @@
                     data-bind="text: category, click: collapsed.toggler(), css: {collapsed: collapsed()}"></h4>
 
                 <div data-bind="foreach: nodes, visible: !collapsed()" class="node-group-types">
-                    <div data-bind="click: $parent.addNode, qtip: {template: '#node-type-help-template'}"
+                    <div data-bind="click: $parent.addNode, qtip: {template: '#node-type-help-template'}, visible: $parent.visible($data)"
                          class="node-type">
-                        <h5 data-bind="text: name || id" class="header"></h5>
+                        <h5 data-bind="text: $data.id || name" class="header"></h5>
                     </div>
                 </div>
             </div>
+        </div>
+        <div>
+            <button data-bind="click: copyRig">Copy</button>
+            <button data-bind="click: loadRig">Load</button>
+            <button data-bind="click: clearRig">Clear</button>
         </div>
     </div>
 </div>

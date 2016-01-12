@@ -1,9 +1,8 @@
 package com.idklabs.blight.node;
 
-import com.idklabs.blight.node.client.NodeClient;
-import com.idklabs.blight.node.client.impl.Client;
+import com.idklabs.blight.node.client.Client;
 import com.idklabs.blight.node.gyro.AttitudeConsumer;
-import com.idklabs.blight.node.gyro.AttitudeController;
+import com.idklabs.blight.node.gyro.DeviceController;
 import com.idklabs.blight.shared.proto.Consume;
 import com.idklabs.blight.shared.proto.Led;
 import com.pi4j.io.gpio.GpioController;
@@ -18,20 +17,22 @@ public class Node {
 
     private final GpioController gpio;
     private final LedController ledController;
-    private final AttitudeController attitudeController;
-    private final NodeClient client;
+    private final DeviceController deviceController;
+    private final Client client;
 
     private final AttitudeConsumer attitudeConsumer;
+    private final NodeConfiguration configuration;
     private Thread attitudeConsumerThread;
 
     private final RemoteConsumer remoteConsumer;
     private Thread remoteConsumerThread;
 
-    public Node(Client client, LedController ledController, AttitudeController attitudeController)
+    public Node(Client client, LedController ledController, DeviceController deviceController, NodeConfiguration configuration)
             throws IOException {
+        this.configuration = configuration;
         this.gpio = GpioFactory.getInstance();
         this.ledController = ledController;
-        this.attitudeController = attitudeController;
+        this.deviceController = deviceController;
         this.client = client;
 
         this.client.addConsumer(Led.Change.class, (ioSession, message) -> {
@@ -59,7 +60,7 @@ public class Node {
 
     private RemoteConsumer configureRemoteConsumer(AttitudeConsumer attitudeConsumer) {
         RemoteConsumer remoteConsumer =
-                new RemoteConsumer(attitudeController, attitudeConsumer, client::send);
+                new RemoteConsumer(attitudeConsumer, client);
         remoteConsumerThread = new Thread(remoteConsumer, "Remote Consumer");
         remoteConsumerThread.setDaemon(true);
         remoteConsumerThread.start();
@@ -71,7 +72,7 @@ public class Node {
     }
 
     private AttitudeConsumer configureAttitudeConsumer() {
-        AttitudeConsumer attitudeConsumer = new AttitudeConsumer(attitudeController);
+        AttitudeConsumer attitudeConsumer = new AttitudeConsumer(deviceController, configuration);
         attitudeConsumerThread = new Thread(attitudeConsumer, "Attitude Consumer");
         attitudeConsumerThread.setDaemon(true);
         attitudeConsumerThread.start();
@@ -94,15 +95,15 @@ public class Node {
         return ledController;
     }
 
-    public AttitudeController getAttitudeController() {
-        return attitudeController;
+    public DeviceController getDeviceController() {
+        return deviceController;
     }
 
     public GpioController getGpio() {
         return gpio;
     }
 
-    public NodeClient getClient() {
+    public Client getClient() {
         return client;
     }
 }

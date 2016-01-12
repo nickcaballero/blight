@@ -2,13 +2,12 @@ package com.idklabs.blight.node;
 
 import java.io.IOException;
 
-import com.idklabs.blight.node.client.impl.Client;
-import com.idklabs.blight.node.gyro.AttitudeController;
-import com.idklabs.blight.node.gyro.Axis;
-import com.idklabs.blight.node.gyro.device.BarometerDevice;
-import com.idklabs.blight.node.gyro.device.axis.AccelerometerDevice;
-import com.idklabs.blight.node.gyro.device.axis.GyroDevice;
-import com.idklabs.blight.node.gyro.device.axis.MagnetometerDevice;
+import com.idklabs.blight.node.client.Client;
+import com.idklabs.blight.node.gyro.DeviceController;
+import com.idklabs.blight.node.i2c.BarometerDevice;
+import com.idklabs.blight.node.i2c.axis.AccelerometerDevice;
+import com.idklabs.blight.node.i2c.axis.GyroDevice;
+import com.idklabs.blight.node.i2c.axis.MagnetometerDevice;
 import com.pi4j.io.i2c.I2CBus;
 
 /**
@@ -17,22 +16,22 @@ import com.pi4j.io.i2c.I2CBus;
 public class NodeFactory {
 
     protected final I2CBus bus;
-    private final Axis earthAxis;
+    private final NodeConfiguration configuration;
 
-    public NodeFactory(I2CBus bus, Axis earthAxis) throws Exception {
+    public NodeFactory(I2CBus bus, NodeConfiguration configuration) throws Exception {
         this.bus = bus;
-        this.earthAxis = earthAxis;
+        this.configuration = configuration;
     }
 
     public Node getNode() throws Exception {
         Client client = getClient();
         LedController ledController = getLedController();
-        AttitudeController attitudeController = getAttitudeController();
-        return new Node(client, ledController, attitudeController);
+        DeviceController deviceController = getAttitudeController();
+        return new Node(client, ledController, deviceController, configuration);
     }
 
     protected LedController getLedController() {
-        return new LedController(NodeRunner.DEFAULT_LED_PINS, NodeRunner.DEFAULT_LED_RANGE);
+        return new LedController(NodeRunner.DEFAULT_LED_PINS, configuration.getLedRange());
     }
 
     protected Client getClient() throws Exception {
@@ -55,16 +54,13 @@ public class NodeFactory {
         return new GyroDevice(bus);
     }
 
-    protected AttitudeController getAttitudeController() throws IOException {
+    protected DeviceController getAttitudeController() throws IOException {
         GyroDevice gyroDevice = getGyroDevice();
         BarometerDevice barometerDevice = getBarometerDevice();
         AccelerometerDevice accelerometerDevice = getAccelerometerDevice();
         MagnetometerDevice magnetometerDevice = getMagnetometerDevice();
-        return new AttitudeController(gyroDevice, barometerDevice, accelerometerDevice,
-                        magnetometerDevice, getEarthAxis());
+        return new DeviceController(gyroDevice, barometerDevice, accelerometerDevice,
+                        magnetometerDevice);
     }
 
-    protected Axis getEarthAxis() {
-        return earthAxis;
-    }
 }

@@ -12,7 +12,7 @@ import org.glassfish.jersey.uri.UriTemplate;
 
 import com.google.common.collect.Maps;
 import com.idklabs.blight.master.Master;
-import com.idklabs.blight.master.Node;
+import com.idklabs.blight.master.model.Node;
 
 /**
  * Created by nick.caballero on 8/22/15.

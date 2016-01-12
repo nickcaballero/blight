@@ -13,7 +13,7 @@ import org.eclipse.jetty.websocket.api.annotations.WebSocket;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.eventbus.Subscribe;
 import com.idklabs.blight.master.Master;
-import com.idklabs.blight.master.Node;
+import com.idklabs.blight.master.model.Node;
 import com.idklabs.blight.master.consume.NodeConsumeResponse;
 import com.idklabs.blight.shared.consume.TypedConsumeRequest;
 
@@ -66,7 +66,7 @@ public class NodeEndpoint extends AbstractEndpoint {
     }
 
     @Handler("color")
-    public void handleColorRequest(List<Led.Change> changes) {
+    public void handleColorRequest(List<Led.Change> changes) throws Exception {
         Led.BatchChange batchChange = Led.BatchChange.newBuilder().addAllChanges(changes).build();
         node.getClient().write(batchChange);
     }

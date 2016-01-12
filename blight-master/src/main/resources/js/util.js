@@ -36,6 +36,9 @@ define(['lodash', 'rx', 'knockout'], function (_, Rx, ko) {
         };
         if (writable) {
             configuration.write = function (val) {
+                if(!initialized) {
+                    value(val);
+                }
                 self.onNext(val);
             }
         }

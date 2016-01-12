@@ -1,8 +1,10 @@
 package com.idklabs.blight.node;
 
 import com.google.common.collect.ImmutableSet;
+import com.idklabs.blight.node.ahrs.Ahrs;
+import com.idklabs.blight.node.client.Client;
 import com.idklabs.blight.node.gyro.AttitudeConsumer;
-import com.idklabs.blight.node.gyro.AttitudeController;
+import com.idklabs.blight.node.gyro.DeviceController;
 import com.idklabs.blight.shared.consume.ConsumeRequest;
 import com.idklabs.blight.shared.proto.Consume;
 import com.idklabs.blight.shared.proto.Consume.Request.Type;
@@ -12,7 +14,6 @@ import org.slf4j.LoggerFactory;
 
 import java.util.Collections;
 import java.util.Set;
-import java.util.function.Consumer;
 
 /**
  * Created by nick.caballero on 8/22/15.
@@ -21,20 +22,16 @@ public class RemoteConsumer implements Runnable {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(RemoteConsumer.class);
 
-    private final AttitudeController controller;
-
     private final AttitudeConsumer attitudeConsumer;
     private final Object lock;
-    private final Consumer<Consume.Response> client;
+    private final Client client;
 
     private volatile Set<Type> consumptionTypes;
     private volatile ConsumeRequest request;
 
     private boolean consume;
 
-    public RemoteConsumer(AttitudeController controller, AttitudeConsumer attitudeConsumer,
-                          Consumer<Consume.Response> client) {
-        this.controller = controller;
+    public RemoteConsumer(AttitudeConsumer attitudeConsumer, Client client) {
         this.attitudeConsumer = attitudeConsumer;
         this.client = client;
         this.lock = new Object();
@@ -66,7 +63,7 @@ public class RemoteConsumer implements Runnable {
     private void sendResponse() throws Exception {
         if (!consumptionTypes.isEmpty()) {
             Consume.Response reading = makeResponse();
-            client.accept(reading);
+            client.write(reading);
         }
     }
 
@@ -109,34 +106,34 @@ public class RemoteConsumer implements Runnable {
 
     private void makeAttitudeResponse(Consume.Response.Builder response) {
         Sensor.AttitudeReading.Builder builder = Sensor.AttitudeReading.newBuilder();
-        builder.setPitch(controller.getPitch());
-        builder.setRoll(controller.getRoll());
-        builder.setYaw(controller.getYaw());
+        builder.setPitch(getAhrs().getPitch());
+        builder.setRoll(getAhrs().getRoll());
+        builder.setYaw(getAhrs().getYaw());
         response.setAttitude(builder.build());
     }
 
     private Sensor.Barometer getBarometer() {
         Sensor.Barometer.Builder builder = Sensor.Barometer.newBuilder();
-        builder.setAltitude(controller.getAltitude());
-        builder.setTemperature(controller.getTemperature());
+        builder.setAltitude(getController().getAltitude());
+        builder.setTemperature(getController().getTemperature());
         return builder.build();
     }
 
     private Sensor.Magnetometer getMagnetometer() {
-        Sensor.ThreeAxisReading magReading = makeReading(controller.getMagX(), controller.getMagY(),
-                controller.getMagZ());
+        Sensor.ThreeAxisReading magReading = makeReading(getController().getMagX(), getController().getMagY(),
+                getController().getMagZ());
         return Sensor.Magnetometer.newBuilder().setReading(magReading).build();
     }
 
     private Sensor.Gyro getGyro() {
-        Sensor.ThreeAxisReading gyroReading = makeReading(controller.getGyroX(),
-                controller.getGyroY(), controller.getGyroZ());
+        Sensor.ThreeAxisReading gyroReading = makeReading(getController().getGyroX(),
+                getController().getGyroY(), getController().getGyroZ());
         return Sensor.Gyro.newBuilder().setReading(gyroReading).build();
     }
 
     private Sensor.Accelerometer getAccelerometer() {
-        Sensor.ThreeAxisReading accReading = makeReading(controller.getAccX(), controller.getAccY(),
-                controller.getAccZ());
+        Sensor.ThreeAxisReading accReading = makeReading(getController().getAccX(), getController().getAccY(),
+                getController().getAccZ());
         return Sensor.Accelerometer.newBuilder().setReading(accReading).build();
     }
 
@@ -187,5 +184,13 @@ public class RemoteConsumer implements Runnable {
     private boolean isNewRequest(Consume.Request message) {
         return !consume || request == null || request.getRate() != message.getRate()
                 || !consumptionTypes.equals(ImmutableSet.copyOf(message.getTypesList()));
+    }
+
+    public DeviceController getController() {
+        return attitudeConsumer.getController();
+    }
+
+    public Ahrs getAhrs() {
+        return attitudeConsumer.getAhrs();
     }
 }

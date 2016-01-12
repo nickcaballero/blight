@@ -1,11 +1,18 @@
 package com.idklabs.blight.master;
 
+import com.google.common.base.Predicate;
+import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Multimap;
 import com.google.common.eventbus.EventBus;
+import com.google.protobuf.Message;
 import com.idklabs.blight.master.consume.NodeConsumeResponse;
-import com.idklabs.blight.master.server.Client;
-import com.idklabs.blight.master.server.Server;
-import com.idklabs.blight.master.server.event.NodeConnection;
+import com.idklabs.blight.master.model.Client;
+import com.idklabs.blight.master.model.Node;
+import com.idklabs.blight.master.model.event.NodeConnection;
+import com.idklabs.blight.master.netty.NettyClient;
+import com.idklabs.blight.master.netty.NettyServer;
+import com.idklabs.blight.shared.MessageConsumer;
 import com.idklabs.blight.shared.proto.Consume;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,26 +20,29 @@ import org.slf4j.LoggerFactory;
 import java.net.InetSocketAddress;
 import java.util.Collection;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 /**
  * Created by nick.caballero on 8/21/15.
  */
-public class Master {
+public class Master implements MessageConsumer<Client> {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(Master.class);
 
-    private final Server server;
+    private final NettyServer server;
     private final EventBus sensorReadingEventBus;
     private final EventBus masterEventBus;
     private final Map<Client, Node> nodes;
+    private final Multimap<Predicate<Message>, BiConsumer<Client, Message>> consumers;
 
     public Master(InetSocketAddress socketAddress) throws Exception {
-        this.server = new Server(socketAddress, this);
+        this.server = new NettyServer(socketAddress, this);
         this.sensorReadingEventBus = new EventBus("sensor-readings");
         this.masterEventBus = new EventBus("master");
         this.nodes = Maps.newConcurrentMap();
+        this.consumers = ArrayListMultimap.create();
 
-        server.addConsumer(Consume.Response.class, (client, reading) -> {
+        this.addConsumer(Consume.Response.class, (client, reading) -> {
             Node node = nodes.get(client);
             if (node == null) {
                 LOGGER.warn("Orphan reading for client {}", client.getAddress());
@@ -40,6 +50,17 @@ public class Master {
             }
             sensorReadingEventBus.post(new NodeConsumeResponse(node, reading));
         });
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public void addConsumer(Predicate<Message> predicate, BiConsumer<Client, Message> consumer) {
+        synchronized (consumers) {
+            consumers.put(predicate, consumer);
+        }
+        synchronized (nodes) {
+            nodes.values().stream().map(Node::getClient).forEach(client -> client.addConsumer(predicate, consumer));
+        }
     }
 
     public void start() throws Exception {
@@ -62,20 +83,27 @@ public class Master {
         return new Node(client);
     }
 
-    public Server getServer() {
+    public NettyServer getServer() {
         return server;
     }
 
+    @SuppressWarnings("unchecked")
     public void addClient(Client client) {
         Node node = asNode(client);
-        nodes.put(client, node);
-        postConnectionState(node, NodeConnection.State.CONNECTED);
+        synchronized (nodes) {
+            nodes.put(client, node);
+            postConnectionState(node, NodeConnection.State.CONNECTED);
+        }
+        synchronized (consumers) {
+            consumers.entries().forEach(entry -> client.addConsumer(entry.getKey(), entry.getValue()));
+        }
     }
 
-
-    public void removeClient(Client client) {
-        Node node = nodes.remove(client);
-        postConnectionState(node, NodeConnection.State.DISCONNECTED);
+    public void removeClient(NettyClient client) {
+        synchronized (nodes) {
+            Node node = nodes.remove(client);
+            postConnectionState(node, NodeConnection.State.DISCONNECTED);
+        }
     }
 
     private void postConnectionState(Node node, NodeConnection.State state) {
@@ -84,13 +112,10 @@ public class Master {
     }
 
     public Node getNodeById(String id) {
-        return nodes.values().stream().filter(node -> id.equals(node.getId())).findFirst()
-                        .orElse(null);
-    }
-
-    public Node getNodeByClient(Client client) {
-        return nodes.values().stream().filter(node -> client == node.getClient()).findFirst()
-                        .orElse(null);
+        synchronized (nodes) {
+            return nodes.values().stream().filter(node -> id.equals(node.getId())).findFirst()
+                    .orElse(null);
+        }
     }
 
     public void stop() throws InterruptedException {

@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.idklabs.blight.master.consume.NodeConsumeController;
 
+import java.net.InetSocketAddress;
+import java.net.SocketAddress;
 import java.util.UUID;
 
 /**
@@ -27,6 +29,11 @@ public class Node {
     @JsonProperty
     public String getId() {
         return id;
+    }
+
+    @JsonProperty
+    public SocketAddress getAddress() {
+        return client.getAddress();
     }
 
     @JsonIgnore

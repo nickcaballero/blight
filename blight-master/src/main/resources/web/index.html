@@ -10,7 +10,7 @@
     <link rel="stylesheet" type="text/css"
           href="https://cdnjs.cloudflare.com/ajax/libs/jquery.perfect-scrollbar/0.6.7/css/perfect-scrollbar.min.css"/>
 
-    <link rel="stylesheet/less" type="text/css" href="css/common.less"/>
+    <!--<link rel="stylesheet/less" type="text/css" href="css/common.less"/>-->
     <script type="text/javascript"
             src="https://cdnjs.cloudflare.com/ajax/libs/less.js/2.5.3/less.min.js"></script>
 
@@ -24,41 +24,6 @@
             src="js/main.js"></script>
 </head>
 <body>
-
-<script type="text/html" id="node-type-help-template">
-    <div data-bind="html: $data.help || $data.type"></div>
-</script>
-<script type="text/html" id="node-help-template">
-    <div data-bind="html: item.getHelp()"></div>
-</script>
-
-<div class="toolbox" data-bind="style: {bottom: toolboxCollapsed() ? 'auto' : 0}, scrollbar: true">
-    <h3 data-bind="click: toolboxCollapsed.toggler(), css: {collapsed: toolboxCollapsed()}"
-        class="collapsible header">
-        Toolbox</h3>
-
-    <div data-bind="visible: !toolboxCollapsed()">
-        <div data-bind="foreach: nodeTypes" class="node-type-groups">
-            <div class="node-type-group">
-                <h4 class="header collapsible"
-                    data-bind="text: category, click: collapsed.toggler(), css: {collapsed: collapsed()}"></h4>
-
-                <div data-bind="foreach: nodes, visible: !collapsed()" class="node-group-types">
-                    <div data-bind="click: $parent.addNode, qtip: {template: '#node-type-help-template'}, visible: $parent.visible($data)"
-                         class="node-type">
-                        <h5 data-bind="text: $data.id || name" class="header"></h5>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div>
-            <button data-bind="click: copyRig">Copy</button>
-            <button data-bind="click: loadRig">Load</button>
-            <button data-bind="click: clearRig">Clear</button>
-        </div>
-    </div>
-</div>
-<div data-bind="jointDiagram: _.assign({initialX: 150, initialMargin: 20}, pipeline)"
-     style="position: absolute; top: 0; left: 0; height: 100%; width: 100%;"></div>
+<textarea id="boxScript"></textarea>
 </body>
 </html>

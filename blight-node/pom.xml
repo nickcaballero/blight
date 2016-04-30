@@ -60,8 +60,19 @@
             <version>${project.version}</version>
         </dependency>
         <dependency>
+            <groupId>com.idklabs.blight</groupId>
+            <artifactId>blight-shared</artifactId>
+            <version>${project.version}</version>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>com.pi4j</groupId>
             <artifactId>pi4j-device</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.hazelcast</groupId>
+            <artifactId>hazelcast-client</artifactId>
         </dependency>
 
         <dependency>

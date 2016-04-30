@@ -6,6 +6,8 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import com.google.common.eventbus.EventBus;
 import com.google.protobuf.Message;
+import com.hazelcast.core.Hazelcast;
+import com.hazelcast.core.HazelcastInstance;
 import com.idklabs.blight.master.consume.NodeConsumeResponse;
 import com.idklabs.blight.master.model.Client;
 import com.idklabs.blight.master.model.Node;
@@ -34,6 +36,7 @@ public class Master implements MessageConsumer<Client> {
     private final EventBus masterEventBus;
     private final Map<Client, Node> nodes;
     private final Multimap<Predicate<Message>, BiConsumer<Client, Message>> consumers;
+    private final HazelcastInstance hazelcast;
 
     public Master(InetSocketAddress socketAddress) throws Exception {
         this.server = new NettyServer(socketAddress, this);
@@ -41,6 +44,7 @@ public class Master implements MessageConsumer<Client> {
         this.masterEventBus = new EventBus("master");
         this.nodes = Maps.newConcurrentMap();
         this.consumers = ArrayListMultimap.create();
+        this.hazelcast = Hazelcast.newHazelcastInstance();
 
         this.addConsumer(Consume.Response.class, (client, reading) -> {
             Node node = nodes.get(client);
@@ -85,6 +89,10 @@ public class Master implements MessageConsumer<Client> {
 
     public NettyServer getServer() {
         return server;
+    }
+
+    public HazelcastInstance getHazelcast() {
+        return hazelcast;
     }
 
     @SuppressWarnings("unchecked")

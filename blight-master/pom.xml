@@ -77,6 +77,10 @@
             <artifactId>jackson-datatype-protobuf</artifactId>
             <version>0.9.2</version>
         </dependency>
+        <dependency>
+            <groupId>com.hazelcast</groupId>
+            <artifactId>hazelcast</artifactId>
+        </dependency>
 
         <dependency>
             <groupId>junit</groupId>

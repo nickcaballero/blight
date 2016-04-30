@@ -13,6 +13,7 @@ import org.eclipse.jetty.websocket.api.Session;
 import org.eclipse.jetty.websocket.api.annotations.OnWebSocketConnect;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
 import java.util.function.BiConsumer;
 
 /**
@@ -50,7 +51,7 @@ public class MobileEndpoint extends AbstractEndpoint implements Client<MobileEnd
     }
 
     @Override
-    public Object getAddress() {
+    public InetSocketAddress getAddress() {
         return getSession().getRemoteAddress();
     }
 

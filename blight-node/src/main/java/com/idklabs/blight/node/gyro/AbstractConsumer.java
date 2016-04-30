@@ -1,10 +1,7 @@
-package com.idklabs.blight.node;
+package com.idklabs.blight.node.gyro;
 
 import com.google.common.collect.ImmutableSet;
 import com.idklabs.blight.node.ahrs.Ahrs;
-import com.idklabs.blight.node.client.Client;
-import com.idklabs.blight.node.gyro.AttitudeConsumer;
-import com.idklabs.blight.node.gyro.DeviceController;
 import com.idklabs.blight.shared.consume.ConsumeRequest;
 import com.idklabs.blight.shared.proto.Consume;
 import com.idklabs.blight.shared.proto.Consume.Request.Type;
@@ -18,22 +15,20 @@ import java.util.Set;
 /**
  * Created by nick.caballero on 8/22/15.
  */
-public class RemoteConsumer implements Runnable {
+public abstract class AbstractConsumer implements Runnable {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(RemoteConsumer.class);
+    private final Logger LOGGER = LoggerFactory.getLogger(getClass());
 
-    private final AttitudeConsumer attitudeConsumer;
+    private final AhrsConsumer ahrsConsumer;
     private final Object lock;
-    private final Client client;
 
     private volatile Set<Type> consumptionTypes;
     private volatile ConsumeRequest request;
 
     private boolean consume;
 
-    public RemoteConsumer(AttitudeConsumer attitudeConsumer, Client client) {
-        this.attitudeConsumer = attitudeConsumer;
-        this.client = client;
+    public AbstractConsumer(AhrsConsumer ahrsConsumer) {
+        this.ahrsConsumer = ahrsConsumer;
         this.lock = new Object();
     }
 
@@ -47,25 +42,26 @@ public class RemoteConsumer implements Runnable {
                     }
                 }
 
-                sendResponse();
+                if (!consumptionTypes.isEmpty()) {
+                    handleResponse(makeResponse());
+                }
 
                 if (request != null) {
                     Thread.sleep(request.getRate());
                 }
             } catch (InterruptedException e) {
-                //
+                interrupted(e);
             } catch (Exception e) {
                 LOGGER.error("Encountered error while consuming gyro readings", e);
             }
         }
     }
 
-    private void sendResponse() throws Exception {
-        if (!consumptionTypes.isEmpty()) {
-            Consume.Response reading = makeResponse();
-            client.write(reading);
-        }
+    protected void interrupted(InterruptedException e) {
+        // Does nothing by default
     }
+
+    protected abstract void handleResponse(Consume.Response response) throws Exception;
 
     private Consume.Response makeResponse() throws Exception {
         Consume.Response.Builder responseBuilder = Consume.Response.newBuilder();
@@ -157,7 +153,7 @@ public class RemoteConsumer implements Runnable {
         consume = false;
         consumptionTypes = Collections.emptySet();
         if (request != null) {
-            attitudeConsumer.removeRequest(request);
+            ahrsConsumer.removeRequest(request);
             request = null;
         }
         lock.notifyAll();
@@ -174,7 +170,7 @@ public class RemoteConsumer implements Runnable {
                 consumptionTypes = ImmutableSet.copyOf(message.getTypesList());
                 if (request == null || request.getRate() != message.getRate()) {
                     request = new ConsumeRequest(message.getRate());
-                    attitudeConsumer.addRequest(request);
+                    ahrsConsumer.addRequest(request);
                 }
                 lock.notifyAll();
             }
@@ -187,10 +183,10 @@ public class RemoteConsumer implements Runnable {
     }
 
     public DeviceController getController() {
-        return attitudeConsumer.getController();
+        return ahrsConsumer.getController();
     }
 
     public Ahrs getAhrs() {
-        return attitudeConsumer.getAhrs();
+        return ahrsConsumer.getAhrs();
     }
 }

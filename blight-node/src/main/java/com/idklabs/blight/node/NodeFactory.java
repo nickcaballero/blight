@@ -1,14 +1,21 @@
 package com.idklabs.blight.node;
 
-import java.io.IOException;
-
+import com.hazelcast.client.HazelcastClient;
+import com.hazelcast.core.HazelcastInstance;
 import com.idklabs.blight.node.client.Client;
+import com.idklabs.blight.node.client.HazelcastProvider;
+import com.idklabs.blight.node.gyro.AhrsConsumer;
 import com.idklabs.blight.node.gyro.DeviceController;
+import com.idklabs.blight.node.gyro.RemoteConsumer;
 import com.idklabs.blight.node.i2c.BarometerDevice;
 import com.idklabs.blight.node.i2c.axis.AccelerometerDevice;
 import com.idklabs.blight.node.i2c.axis.GyroDevice;
 import com.idklabs.blight.node.i2c.axis.MagnetometerDevice;
+import com.idklabs.blight.node.script.ScriptApi;
+import com.idklabs.blight.node.script.ScriptController;
 import com.pi4j.io.i2c.I2CBus;
+
+import java.io.IOException;
 
 /**
  * Created by nick.caballero on 8/21/15.
@@ -27,7 +34,27 @@ public class NodeFactory {
         Client client = getClient();
         LedController ledController = getLedController();
         DeviceController deviceController = getAttitudeController();
-        return new Node(client, ledController, deviceController, configuration);
+        AhrsConsumer ahrsConsumer = getAhrsConsumer(deviceController);
+        ScriptApi api = getScriptApi(ahrsConsumer, ledController);
+        HazelcastProvider hazelcastProvider = getHazelcastProvider(client);
+        ScriptController scriptController = getScriptController(api, hazelcastProvider);
+        return new Node(client, ledController, deviceController, scriptController, ahrsConsumer, new RemoteConsumer(ahrsConsumer, client));
+    }
+
+    protected HazelcastProvider getHazelcastProvider(Client client) {
+        return new HazelcastProvider(client);
+    }
+
+    protected ScriptApi getScriptApi(AhrsConsumer ahrsConsumer, LedController ledController) {
+        return new ScriptApi(ahrsConsumer, ledController);
+    }
+
+    protected AhrsConsumer getAhrsConsumer(DeviceController deviceController) {
+        return new AhrsConsumer(deviceController, configuration);
+    }
+
+    protected ScriptController getScriptController(ScriptApi api, HazelcastProvider hazelcastProvider) {
+        return new ScriptController(api, hazelcastProvider);
     }
 
     protected LedController getLedController() {
@@ -60,7 +87,7 @@ public class NodeFactory {
         AccelerometerDevice accelerometerDevice = getAccelerometerDevice();
         MagnetometerDevice magnetometerDevice = getMagnetometerDevice();
         return new DeviceController(gyroDevice, barometerDevice, accelerometerDevice,
-                        magnetometerDevice);
+                magnetometerDevice);
     }
 
 }

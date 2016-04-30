@@ -1,12 +1,16 @@
 package com.idklabs.blight.node;
 
 import com.idklabs.blight.node.client.Client;
+import com.idklabs.blight.node.client.HazelcastProvider;
+import com.idklabs.blight.node.gyro.AhrsConsumer;
 import com.idklabs.blight.node.gyro.Axis;
 import com.idklabs.blight.node.gyro.DeviceController;
 import com.idklabs.blight.node.i2c.BarometerDevice;
 import com.idklabs.blight.node.i2c.axis.AccelerometerDevice;
 import com.idklabs.blight.node.i2c.axis.GyroDevice;
 import com.idklabs.blight.node.i2c.axis.MagnetometerDevice;
+import com.idklabs.blight.node.script.ScriptApi;
+import com.idklabs.blight.node.script.ScriptController;
 import com.pi4j.io.i2c.I2CBus;
 import com.pi4j.io.i2c.I2CDevice;
 import com.pi4j.jni.I2C;
@@ -48,6 +52,10 @@ public abstract class AbstractNodeTest {
     protected LedController ledController;
     protected Client client;
     protected DeviceController deviceController;
+    protected AhrsConsumer ahrsConsumer;
+    protected ScriptApi scriptApi;
+    protected ScriptController scriptController;
+    protected HazelcastProvider hazelcastProvider;
 
     @Before
     public void setUp() throws Exception {
@@ -78,6 +86,18 @@ public abstract class AbstractNodeTest {
 
         deviceController = mockDeviceController();
         doReturn(deviceController).when(nodeFactory).getAttitudeController();
+
+        ahrsConsumer = spy(new AhrsConsumer(deviceController, configuration));
+        doReturn(ahrsConsumer).when(nodeFactory).getAhrsConsumer(deviceController);
+
+        scriptApi = spy(new ScriptApi(ahrsConsumer, ledController));
+        doReturn(scriptApi).when(nodeFactory).getScriptApi(ahrsConsumer, ledController);
+
+        hazelcastProvider = mock(HazelcastProvider.class);
+        doReturn(hazelcastProvider).when(nodeFactory).getHazelcastProvider(client);
+
+        scriptController = spy(new ScriptController(scriptApi, hazelcastProvider));
+        doReturn(scriptController).when(nodeFactory).getScriptController(scriptApi, hazelcastProvider);
 
         client = mockClient();
         doReturn(client).when(nodeFactory).getClient();

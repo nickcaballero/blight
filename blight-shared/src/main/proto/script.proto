@@ -1,0 +1,24 @@
+package com.idklabs.blight.shared.proto;
+
+message ScriptExec {
+    required string script = 1;
+    required string latch = 2;
+}
+
+message ScriptLog {
+    enum Level {
+        DEBUG = 1;
+        INFO = 2;
+        ERROR = 3;
+    }
+    required Level level = 1;
+}
+
+message ScriptState {
+    enum State {
+        RUN = 1;
+        STOP = 2;
+    }
+    required State state = 1;
+    required string latch = 2;
+}

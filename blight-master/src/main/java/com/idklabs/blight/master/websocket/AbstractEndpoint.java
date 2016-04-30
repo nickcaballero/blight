@@ -70,8 +70,15 @@ public class AbstractEndpoint {
             Type[] parameterTypes = method.getGenericParameterTypes();
             if (parameterTypes.length > 0) {
                 Type expectedType = parameterTypes[0];
-                Object object = objectMapper.readValue(message[1], asTypeReference(expectedType));
-                method.invoke(this, object);
+                Object incoming = objectMapper.readValue(message[1], asTypeReference(expectedType));
+
+                Object outgoing = method.invoke(this, incoming);
+                if (isRpcMethod(method)) {
+                    Rpc<?> rpc = (Rpc<?>) outgoing;
+                    rpc.setId(((Rpc) incoming).getId());
+
+                    sendMessage(outgoing);
+                }
             } else {
                 method.invoke(this);
             }
@@ -80,8 +87,12 @@ public class AbstractEndpoint {
         }
     }
 
+    private boolean isRpcMethod(Method method) {
+        return Rpc.class.isAssignableFrom(method.getParameterTypes()[0]);
+    }
+
     private TypeReference asTypeReference(final Type expectedType) {
-        return new TypeReference<Object> () {
+        return new TypeReference<Object>() {
             @Override
             public Type getType() {
                 return expectedType;

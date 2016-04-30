@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+import com.idklabs.blight.shared.TestUtil;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -18,7 +19,7 @@ public class ReadingConsumerTest extends AbstractIntegrationTest {
     public void testServerReceivesResponse() throws Exception {
         start();
 
-        Future<Boolean> future = lockingTest(test -> {
+        Future<Boolean> future = TestUtil.lockingTest(test -> {
             master.addConsumer(Consume.Response.class, (client, response) -> {
                 Assert.assertTrue(response.hasAttitude());
                 test.accept(true);

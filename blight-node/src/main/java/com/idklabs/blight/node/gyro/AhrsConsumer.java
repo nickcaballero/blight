@@ -1,6 +1,7 @@
 package com.idklabs.blight.node.gyro;
 
 import com.google.common.base.Throwables;
+import com.idklabs.blight.node.Node;
 import com.idklabs.blight.node.NodeConfiguration;
 import com.idklabs.blight.node.ahrs.Ahrs;
 import com.idklabs.blight.shared.consume.ConsumeRequest;
@@ -14,16 +15,16 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * Created by nick.caballero on 8/21/15.
  */
-public class AttitudeConsumer extends ConsumeRequestHandler<ConsumeRequest> implements Runnable {
+public class AhrsConsumer extends ConsumeRequestHandler<ConsumeRequest> implements Runnable {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(AttitudeConsumer.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(AhrsConsumer.class);
 
     private final DeviceController controller;
     private final NodeConfiguration configuration;
     private final AtomicLong consumptionRate;
     private Ahrs ahrs;
 
-    public AttitudeConsumer(DeviceController controller, NodeConfiguration configuration) {
+    public AhrsConsumer(DeviceController controller, NodeConfiguration configuration) {
         this.controller = controller;
         this.configuration = configuration;
         this.consumptionRate = new AtomicLong(0);
@@ -49,6 +50,13 @@ public class AttitudeConsumer extends ConsumeRequestHandler<ConsumeRequest> impl
                 LOGGER.error("Encountered error while consuming gyro readings", e);
             }
         }
+    }
+
+    public Thread start() {
+        Thread thread = new Thread(this, "Attitude Consumer");
+        thread.setDaemon(true);
+        thread.start();
+        return thread;
     }
 
     private void initializeAhrs(long rate) {

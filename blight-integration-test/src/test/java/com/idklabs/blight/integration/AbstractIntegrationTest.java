@@ -6,6 +6,7 @@ import com.idklabs.blight.master.Master;
 import com.idklabs.blight.master.model.Node;
 import com.idklabs.blight.node.AbstractNodeTest;
 import com.idklabs.blight.node.client.Client;
+import com.idklabs.blight.shared.TestUtil;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
@@ -75,36 +76,4 @@ public class AbstractIntegrationTest extends AbstractNodeTest {
         return Iterables.getOnlyElement(master.getNodes());
     }
 
-    public Future<Boolean> lockingTest(Consumer<Consumer<Boolean>> setup) {
-        final AtomicReference<Boolean> test = new AtomicReference<>();
-        setup.accept(result -> {
-            if (test.get() != null) {
-                throw new IllegalStateException();
-            }
-            synchronized (test) {
-                test.set(result);
-                test.notifyAll();
-            }
-        });
-
-        return new AbstractFuture<Boolean>() {
-            @Override
-            public Boolean get(long timeout, TimeUnit unit)
-                    throws InterruptedException, TimeoutException, ExecutionException {
-                synchronized (test) {
-                    test.wait(unit.toMillis(timeout));
-                }
-                return Boolean.TRUE.equals(test.get());
-            }
-
-            @Override
-            public Boolean get() throws InterruptedException, ExecutionException {
-                try {
-                    return get(1, TimeUnit.SECONDS);
-                } catch (TimeoutException e) {
-                    throw new ExecutionException(e);
-                }
-            }
-        };
-    }
 }

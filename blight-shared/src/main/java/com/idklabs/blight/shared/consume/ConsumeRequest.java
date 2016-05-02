@@ -1,7 +1,7 @@
 package com.idklabs.blight.shared.consume;
 
 /**
- * Created by nick.caballero on 8/22/15.
+ * @author nick.caballero
  */
 public class ConsumeRequest {
     private final long rate;

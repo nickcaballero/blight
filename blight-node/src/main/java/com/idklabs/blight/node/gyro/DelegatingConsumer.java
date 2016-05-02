@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 /**
  * @author nick.caballero
  */
-public class DelegatingConsumer extends AbstractConsumer {
+public class DelegatingConsumer extends AbstractLastHonoredConsumer {
 
     private Collection<Consumer<Consume.Response>> consumers = new ConcurrentLinkedDeque<>();
 
@@ -26,6 +26,7 @@ public class DelegatingConsumer extends AbstractConsumer {
 
     @Override
     protected void interrupted(InterruptedException e) {
+        super.interrupted(e);
         consumers.clear();
     }
 
@@ -35,5 +36,8 @@ public class DelegatingConsumer extends AbstractConsumer {
 
     public void removeListener(Consumer<Consume.Response> consumer) {
         consumers.remove(consumer);
+        if (consumers.isEmpty()) {
+            stopConsuming();
+        }
     }
 }

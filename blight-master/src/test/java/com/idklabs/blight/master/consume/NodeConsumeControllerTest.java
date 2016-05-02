@@ -2,13 +2,10 @@ package com.idklabs.blight.master.consume;
 
 import com.idklabs.blight.master.NodeTestBase;
 import com.idklabs.blight.master.model.Client;
-import com.idklabs.blight.shared.consume.TypedConsumeRequest;
 import com.idklabs.blight.shared.proto.Consume;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
-
-import java.util.Collections;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -31,7 +28,7 @@ public class NodeConsumeControllerTest extends NodeTestBase {
 
     @Test
     public void testHandleRequestUpdate() throws Exception {
-        TypedConsumeRequest request = new TypedConsumeRequest(10, Collections.singleton(Consume.Request.Type.ATTITUDE));
+        Consume.Request request = Consume.Request.newBuilder().setRate(10).addTypes(Consume.Request.Type.ATTITUDE).build();
         controller.addRequest(request);
         controller.handleRequestUpdate();
 

@@ -26,7 +26,7 @@ import java.util.function.Consumer;
 
 
 /**
- * Created by nick.caballero on 8/20/15.
+ * @author nick.caballero
  */
 @ChannelHandler.Sharable
 public class Client extends MessageHandler<Client> {
@@ -113,7 +113,11 @@ public class Client extends MessageHandler<Client> {
         eventBus.register(new Object() {
             @Subscribe
             public void consume(ConnectionState state) {
-                consumer.accept(state);
+                try {
+                    consumer.accept(state);
+                } catch (Exception e) {
+                    logger.error("Error while handling state", e);
+                }
             }
         });
     }

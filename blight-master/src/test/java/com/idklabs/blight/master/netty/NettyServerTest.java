@@ -1,15 +1,13 @@
 package com.idklabs.blight.master.netty;
 
-import java.net.InetSocketAddress;
-
 import com.idklabs.blight.master.Master;
 import org.junit.Test;
-
-import com.idklabs.blight.master.netty.NettyServer;
 import org.mockito.Mockito;
 
+import java.net.InetSocketAddress;
+
 /**
- * Created by nick.caballero on 8/20/15.
+ * @author nick.caballero
  */
 public class NettyServerTest {
 

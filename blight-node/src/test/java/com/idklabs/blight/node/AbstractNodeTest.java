@@ -1,5 +1,8 @@
 package com.idklabs.blight.node;
 
+import com.google.common.collect.Maps;
+import com.hazelcast.core.HazelcastInstance;
+import com.hazelcast.core.ICountDownLatch;
 import com.idklabs.blight.node.client.Client;
 import com.idklabs.blight.node.client.HazelcastProvider;
 import com.idklabs.blight.node.gyro.AhrsConsumer;
@@ -9,7 +12,7 @@ import com.idklabs.blight.node.i2c.BarometerDevice;
 import com.idklabs.blight.node.i2c.axis.AccelerometerDevice;
 import com.idklabs.blight.node.i2c.axis.GyroDevice;
 import com.idklabs.blight.node.i2c.axis.MagnetometerDevice;
-import com.idklabs.blight.node.script.ScriptApi;
+import com.idklabs.blight.node.script.NodeScriptApi;
 import com.idklabs.blight.node.script.ScriptController;
 import com.pi4j.io.i2c.I2CBus;
 import com.pi4j.io.i2c.I2CDevice;
@@ -26,16 +29,19 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.util.Map;
 
 import static org.mockito.Matchers.any;
 import static org.mockito.Matchers.anyInt;
+import static org.mockito.Matchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 /**
- * Created by nick.caballero on 8/20/15.
+ * @author nick.caballero
  */
 @RunWith(PowerMockRunner.class)
 @PrepareForTest({NativeLibraryLoader.class, SoftPwm.class, Gpio.class, I2C.class})
@@ -53,7 +59,7 @@ public abstract class AbstractNodeTest {
     protected Client client;
     protected DeviceController deviceController;
     protected AhrsConsumer ahrsConsumer;
-    protected ScriptApi scriptApi;
+    protected NodeScriptApi nodeScriptApi;
     protected ScriptController scriptController;
     protected HazelcastProvider hazelcastProvider;
 
@@ -90,19 +96,45 @@ public abstract class AbstractNodeTest {
         ahrsConsumer = spy(new AhrsConsumer(deviceController, configuration));
         doReturn(ahrsConsumer).when(nodeFactory).getAhrsConsumer(deviceController);
 
-        scriptApi = spy(new ScriptApi(ahrsConsumer, ledController));
-        doReturn(scriptApi).when(nodeFactory).getScriptApi(ahrsConsumer, ledController);
+        nodeScriptApi = mockBoxScriptApi();
+        doReturn(nodeScriptApi).when(nodeFactory).getScriptApi(ahrsConsumer, ledController);
 
-        hazelcastProvider = mock(HazelcastProvider.class);
+        hazelcastProvider = mockHazelcastProvider();
         doReturn(hazelcastProvider).when(nodeFactory).getHazelcastProvider(client);
-
-        scriptController = spy(new ScriptController(scriptApi, hazelcastProvider));
-        doReturn(scriptController).when(nodeFactory).getScriptController(scriptApi, hazelcastProvider);
 
         client = mockClient();
         doReturn(client).when(nodeFactory).getClient();
 
+        scriptController = spy(new ScriptController(nodeScriptApi, hazelcastProvider, client));
+        doReturn(scriptController).when(nodeFactory).getScriptController(nodeScriptApi, hazelcastProvider, client);
+
         node = nodeFactory.getNode();
+    }
+
+    protected NodeScriptApi mockBoxScriptApi() {
+        return spy(new NodeScriptApi(ahrsConsumer, ledController));
+    }
+
+    private HazelcastProvider mockHazelcastProvider() {
+        HazelcastInstance hazelcastInstance = mock(HazelcastInstance.class);
+        Map<String, ICountDownLatch> latchMap = Maps.newHashMap();
+        doAnswer(invocation -> {
+            String latchId = invocation.getArgumentAt(0, String.class);
+            ICountDownLatch latch = latchMap.get(latchId);
+            if (latch == null) {
+                latch = mockLatch();
+                latchMap.put(latchId, latch);
+            }
+            return latch;
+        }).when(hazelcastInstance).getCountDownLatch(anyString());
+
+        HazelcastProvider provider = mock(HazelcastProvider.class);
+        doReturn(hazelcastInstance).when(provider).getHazelcastInstance();
+        return provider;
+    }
+
+    private ICountDownLatch mockLatch() {
+        return mock(ICountDownLatch.class);
     }
 
     private NodeConfiguration mockNodeConfiguration() throws Exception {

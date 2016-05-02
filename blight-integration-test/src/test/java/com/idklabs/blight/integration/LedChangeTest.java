@@ -1,9 +1,12 @@
 package com.idklabs.blight.integration;
 
+import static com.idklabs.blight.shared.TestUtil.lockingTest;
+import static com.idklabs.blight.shared.TestUtil.unlockAnswer;
+import static org.mockito.Mockito.doAnswer;
+
 import com.idklabs.blight.node.LedController;
 import com.idklabs.blight.shared.proto.Led;
 import org.junit.Test;
-import org.mockito.Mockito;
 
 /**
  * @author nick.caballero
@@ -19,9 +22,13 @@ public class LedChangeTest extends AbstractIntegrationTest {
         Led.Change.Builder message = Led.Change.newBuilder();
         message.setColor(Led.Color.RED);
         message.setValue(limit);
-        getConnectedNode().getClient().write(message.build());
 
-        Mockito.verify(ledController).setPwm(Led.Color.RED, limit);
+        lockingTest(consumer -> {
+            doAnswer(unlockAnswer(consumer))
+                    .when(ledController)
+                    .setPwm(Led.Color.RED, limit);
+            getConnectedNode().getClient().write(message.build());
+        }).assertTrue();
     }
 
 }

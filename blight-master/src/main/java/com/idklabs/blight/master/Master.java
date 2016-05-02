@@ -1,12 +1,10 @@
 package com.idklabs.blight.master;
 
-import com.google.common.base.Predicate;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import com.google.common.eventbus.EventBus;
 import com.google.protobuf.Message;
-import com.hazelcast.core.Hazelcast;
 import com.hazelcast.core.HazelcastInstance;
 import com.idklabs.blight.master.consume.NodeConsumeResponse;
 import com.idklabs.blight.master.model.Client;
@@ -22,10 +20,12 @@ import org.slf4j.LoggerFactory;
 import java.net.InetSocketAddress;
 import java.util.Collection;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 
 /**
- * Created by nick.caballero on 8/21/15.
+ * @author nick.caballero
  */
 public class Master implements MessageConsumer<Client> {
 
@@ -36,15 +36,15 @@ public class Master implements MessageConsumer<Client> {
     private final EventBus masterEventBus;
     private final Map<Client, Node> nodes;
     private final Multimap<Predicate<Message>, BiConsumer<Client, Message>> consumers;
-    private final HazelcastInstance hazelcast;
+    private final HazelcastInstance hazelcastInstance;
 
-    public Master(InetSocketAddress socketAddress) throws Exception {
+    public Master(InetSocketAddress socketAddress, HazelcastInstance hazelcastInstance) throws Exception {
         this.server = new NettyServer(socketAddress, this);
         this.sensorReadingEventBus = new EventBus("sensor-readings");
         this.masterEventBus = new EventBus("master");
         this.nodes = Maps.newConcurrentMap();
         this.consumers = ArrayListMultimap.create();
-        this.hazelcast = Hazelcast.newHazelcastInstance();
+        this.hazelcastInstance = hazelcastInstance;
 
         this.addConsumer(Consume.Response.class, (client, reading) -> {
             Node node = nodes.get(client);
@@ -91,8 +91,8 @@ public class Master implements MessageConsumer<Client> {
         return server;
     }
 
-    public HazelcastInstance getHazelcast() {
-        return hazelcast;
+    public HazelcastInstance getHazelcastInstance() {
+        return hazelcastInstance;
     }
 
     @SuppressWarnings("unchecked")
@@ -119,10 +119,9 @@ public class Master implements MessageConsumer<Client> {
         getMasterEventBus().post(event);
     }
 
-    public Node getNodeById(String id) {
+    public Optional<Node> getNodeById(String id) {
         synchronized (nodes) {
-            return nodes.values().stream().filter(node -> id.equals(node.getId())).findFirst()
-                    .orElse(null);
+            return nodes.values().stream().filter(node -> id.equals(node.getId())).findFirst();
         }
     }
 

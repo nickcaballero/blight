@@ -657,39 +657,39 @@ public final class Script {
     // @@protoc_insertion_point(class_scope:com.idklabs.blight.shared.proto.ScriptExec)
   }
 
-  public interface ScriptLogOrBuilder extends
-      // @@protoc_insertion_point(interface_extends:com.idklabs.blight.shared.proto.ScriptLog)
+  public interface ScriptLogLevelOrBuilder extends
+      // @@protoc_insertion_point(interface_extends:com.idklabs.blight.shared.proto.ScriptLogLevel)
       com.google.protobuf.MessageOrBuilder {
 
     /**
-     * <code>required .com.idklabs.blight.shared.proto.ScriptLog.Level level = 1;</code>
+     * <code>required .com.idklabs.blight.shared.proto.ScriptLogLevel.Level level = 1;</code>
      */
     boolean hasLevel();
     /**
-     * <code>required .com.idklabs.blight.shared.proto.ScriptLog.Level level = 1;</code>
+     * <code>required .com.idklabs.blight.shared.proto.ScriptLogLevel.Level level = 1;</code>
      */
-    com.idklabs.blight.shared.proto.Script.ScriptLog.Level getLevel();
+    com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level getLevel();
   }
   /**
-   * Protobuf type {@code com.idklabs.blight.shared.proto.ScriptLog}
+   * Protobuf type {@code com.idklabs.blight.shared.proto.ScriptLogLevel}
    */
-  public static final class ScriptLog extends
+  public static final class ScriptLogLevel extends
       com.google.protobuf.GeneratedMessage implements
-      // @@protoc_insertion_point(message_implements:com.idklabs.blight.shared.proto.ScriptLog)
-      ScriptLogOrBuilder {
-    // Use ScriptLog.newBuilder() to construct.
-    private ScriptLog(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
+      // @@protoc_insertion_point(message_implements:com.idklabs.blight.shared.proto.ScriptLogLevel)
+      ScriptLogLevelOrBuilder {
+    // Use ScriptLogLevel.newBuilder() to construct.
+    private ScriptLogLevel(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
       super(builder);
       this.unknownFields = builder.getUnknownFields();
     }
-    private ScriptLog(boolean noInit) { this.unknownFields = com.google.protobuf.UnknownFieldSet.getDefaultInstance(); }
+    private ScriptLogLevel(boolean noInit) { this.unknownFields = com.google.protobuf.UnknownFieldSet.getDefaultInstance(); }
 
-    private static final ScriptLog defaultInstance;
-    public static ScriptLog getDefaultInstance() {
+    private static final ScriptLogLevel defaultInstance;
+    public static ScriptLogLevel getDefaultInstance() {
       return defaultInstance;
     }
 
-    public ScriptLog getDefaultInstanceForType() {
+    public ScriptLogLevel getDefaultInstanceForType() {
       return defaultInstance;
     }
 
@@ -699,7 +699,7 @@ public final class Script {
         getUnknownFields() {
       return this.unknownFields;
     }
-    private ScriptLog(
+    private ScriptLogLevel(
         com.google.protobuf.CodedInputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
@@ -724,7 +724,7 @@ public final class Script {
             }
             case 8: {
               int rawValue = input.readEnum();
-              com.idklabs.blight.shared.proto.Script.ScriptLog.Level value = com.idklabs.blight.shared.proto.Script.ScriptLog.Level.valueOf(rawValue);
+              com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level value = com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level.valueOf(rawValue);
               if (value == null) {
                 unknownFields.mergeVarintField(1, rawValue);
               } else {
@@ -747,33 +747,33 @@ public final class Script {
     }
     public static final com.google.protobuf.Descriptors.Descriptor
         getDescriptor() {
-      return com.idklabs.blight.shared.proto.Script.internal_static_com_idklabs_blight_shared_proto_ScriptLog_descriptor;
+      return com.idklabs.blight.shared.proto.Script.internal_static_com_idklabs_blight_shared_proto_ScriptLogLevel_descriptor;
     }
 
     protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
         internalGetFieldAccessorTable() {
-      return com.idklabs.blight.shared.proto.Script.internal_static_com_idklabs_blight_shared_proto_ScriptLog_fieldAccessorTable
+      return com.idklabs.blight.shared.proto.Script.internal_static_com_idklabs_blight_shared_proto_ScriptLogLevel_fieldAccessorTable
           .ensureFieldAccessorsInitialized(
-              com.idklabs.blight.shared.proto.Script.ScriptLog.class, com.idklabs.blight.shared.proto.Script.ScriptLog.Builder.class);
+              com.idklabs.blight.shared.proto.Script.ScriptLogLevel.class, com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Builder.class);
     }
 
-    public static com.google.protobuf.Parser<ScriptLog> PARSER =
-        new com.google.protobuf.AbstractParser<ScriptLog>() {
-      public ScriptLog parsePartialFrom(
+    public static com.google.protobuf.Parser<ScriptLogLevel> PARSER =
+        new com.google.protobuf.AbstractParser<ScriptLogLevel>() {
+      public ScriptLogLevel parsePartialFrom(
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
           throws com.google.protobuf.InvalidProtocolBufferException {
-        return new ScriptLog(input, extensionRegistry);
+        return new ScriptLogLevel(input, extensionRegistry);
       }
     };
 
     @java.lang.Override
-    public com.google.protobuf.Parser<ScriptLog> getParserForType() {
+    public com.google.protobuf.Parser<ScriptLogLevel> getParserForType() {
       return PARSER;
     }
 
     /**
-     * Protobuf enum {@code com.idklabs.blight.shared.proto.ScriptLog.Level}
+     * Protobuf enum {@code com.idklabs.blight.shared.proto.ScriptLogLevel.Level}
      */
     public enum Level
         implements com.google.protobuf.ProtocolMessageEnum {
@@ -838,7 +838,7 @@ public final class Script {
       }
       public static final com.google.protobuf.Descriptors.EnumDescriptor
           getDescriptor() {
-        return com.idklabs.blight.shared.proto.Script.ScriptLog.getDescriptor().getEnumTypes().get(0);
+        return com.idklabs.blight.shared.proto.Script.ScriptLogLevel.getDescriptor().getEnumTypes().get(0);
       }
 
       private static final Level[] VALUES = values();
@@ -860,27 +860,27 @@ public final class Script {
         this.value = value;
       }
 
-      // @@protoc_insertion_point(enum_scope:com.idklabs.blight.shared.proto.ScriptLog.Level)
+      // @@protoc_insertion_point(enum_scope:com.idklabs.blight.shared.proto.ScriptLogLevel.Level)
     }
 
     private int bitField0_;
     public static final int LEVEL_FIELD_NUMBER = 1;
-    private com.idklabs.blight.shared.proto.Script.ScriptLog.Level level_;
+    private com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level level_;
     /**
-     * <code>required .com.idklabs.blight.shared.proto.ScriptLog.Level level = 1;</code>
+     * <code>required .com.idklabs.blight.shared.proto.ScriptLogLevel.Level level = 1;</code>
      */
     public boolean hasLevel() {
       return ((bitField0_ & 0x00000001) == 0x00000001);
     }
     /**
-     * <code>required .com.idklabs.blight.shared.proto.ScriptLog.Level level = 1;</code>
+     * <code>required .com.idklabs.blight.shared.proto.ScriptLogLevel.Level level = 1;</code>
      */
-    public com.idklabs.blight.shared.proto.Script.ScriptLog.Level getLevel() {
+    public com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level getLevel() {
       return level_;
     }
 
     private void initFields() {
-      level_ = com.idklabs.blight.shared.proto.Script.ScriptLog.Level.DEBUG;
+      level_ = com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level.DEBUG;
     }
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
@@ -914,6 +914,494 @@ public final class Script {
       if (((bitField0_ & 0x00000001) == 0x00000001)) {
         size += com.google.protobuf.CodedOutputStream
           .computeEnumSize(1, level_.getNumber());
+      }
+      size += getUnknownFields().getSerializedSize();
+      memoizedSerializedSize = size;
+      return size;
+    }
+
+    private static final long serialVersionUID = 0L;
+    @java.lang.Override
+    protected java.lang.Object writeReplace()
+        throws java.io.ObjectStreamException {
+      return super.writeReplace();
+    }
+
+    public static com.idklabs.blight.shared.proto.Script.ScriptLogLevel parseFrom(
+        com.google.protobuf.ByteString data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.idklabs.blight.shared.proto.Script.ScriptLogLevel parseFrom(
+        com.google.protobuf.ByteString data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.idklabs.blight.shared.proto.Script.ScriptLogLevel parseFrom(byte[] data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.idklabs.blight.shared.proto.Script.ScriptLogLevel parseFrom(
+        byte[] data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.idklabs.blight.shared.proto.Script.ScriptLogLevel parseFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input);
+    }
+    public static com.idklabs.blight.shared.proto.Script.ScriptLogLevel parseFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input, extensionRegistry);
+    }
+    public static com.idklabs.blight.shared.proto.Script.ScriptLogLevel parseDelimitedFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return PARSER.parseDelimitedFrom(input);
+    }
+    public static com.idklabs.blight.shared.proto.Script.ScriptLogLevel parseDelimitedFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseDelimitedFrom(input, extensionRegistry);
+    }
+    public static com.idklabs.blight.shared.proto.Script.ScriptLogLevel parseFrom(
+        com.google.protobuf.CodedInputStream input)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input);
+    }
+    public static com.idklabs.blight.shared.proto.Script.ScriptLogLevel parseFrom(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input, extensionRegistry);
+    }
+
+    public static Builder newBuilder() { return Builder.create(); }
+    public Builder newBuilderForType() { return newBuilder(); }
+    public static Builder newBuilder(com.idklabs.blight.shared.proto.Script.ScriptLogLevel prototype) {
+      return newBuilder().mergeFrom(prototype);
+    }
+    public Builder toBuilder() { return newBuilder(this); }
+
+    @java.lang.Override
+    protected Builder newBuilderForType(
+        com.google.protobuf.GeneratedMessage.BuilderParent parent) {
+      Builder builder = new Builder(parent);
+      return builder;
+    }
+    /**
+     * Protobuf type {@code com.idklabs.blight.shared.proto.ScriptLogLevel}
+     */
+    public static final class Builder extends
+        com.google.protobuf.GeneratedMessage.Builder<Builder> implements
+        // @@protoc_insertion_point(builder_implements:com.idklabs.blight.shared.proto.ScriptLogLevel)
+        com.idklabs.blight.shared.proto.Script.ScriptLogLevelOrBuilder {
+      public static final com.google.protobuf.Descriptors.Descriptor
+          getDescriptor() {
+        return com.idklabs.blight.shared.proto.Script.internal_static_com_idklabs_blight_shared_proto_ScriptLogLevel_descriptor;
+      }
+
+      protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
+          internalGetFieldAccessorTable() {
+        return com.idklabs.blight.shared.proto.Script.internal_static_com_idklabs_blight_shared_proto_ScriptLogLevel_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(
+                com.idklabs.blight.shared.proto.Script.ScriptLogLevel.class, com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Builder.class);
+      }
+
+      // Construct using com.idklabs.blight.shared.proto.Script.ScriptLogLevel.newBuilder()
+      private Builder() {
+        maybeForceBuilderInitialization();
+      }
+
+      private Builder(
+          com.google.protobuf.GeneratedMessage.BuilderParent parent) {
+        super(parent);
+        maybeForceBuilderInitialization();
+      }
+      private void maybeForceBuilderInitialization() {
+        if (com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders) {
+        }
+      }
+      private static Builder create() {
+        return new Builder();
+      }
+
+      public Builder clear() {
+        super.clear();
+        level_ = com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level.DEBUG;
+        bitField0_ = (bitField0_ & ~0x00000001);
+        return this;
+      }
+
+      public Builder clone() {
+        return create().mergeFrom(buildPartial());
+      }
+
+      public com.google.protobuf.Descriptors.Descriptor
+          getDescriptorForType() {
+        return com.idklabs.blight.shared.proto.Script.internal_static_com_idklabs_blight_shared_proto_ScriptLogLevel_descriptor;
+      }
+
+      public com.idklabs.blight.shared.proto.Script.ScriptLogLevel getDefaultInstanceForType() {
+        return com.idklabs.blight.shared.proto.Script.ScriptLogLevel.getDefaultInstance();
+      }
+
+      public com.idklabs.blight.shared.proto.Script.ScriptLogLevel build() {
+        com.idklabs.blight.shared.proto.Script.ScriptLogLevel result = buildPartial();
+        if (!result.isInitialized()) {
+          throw newUninitializedMessageException(result);
+        }
+        return result;
+      }
+
+      public com.idklabs.blight.shared.proto.Script.ScriptLogLevel buildPartial() {
+        com.idklabs.blight.shared.proto.Script.ScriptLogLevel result = new com.idklabs.blight.shared.proto.Script.ScriptLogLevel(this);
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
+          to_bitField0_ |= 0x00000001;
+        }
+        result.level_ = level_;
+        result.bitField0_ = to_bitField0_;
+        onBuilt();
+        return result;
+      }
+
+      public Builder mergeFrom(com.google.protobuf.Message other) {
+        if (other instanceof com.idklabs.blight.shared.proto.Script.ScriptLogLevel) {
+          return mergeFrom((com.idklabs.blight.shared.proto.Script.ScriptLogLevel)other);
+        } else {
+          super.mergeFrom(other);
+          return this;
+        }
+      }
+
+      public Builder mergeFrom(com.idklabs.blight.shared.proto.Script.ScriptLogLevel other) {
+        if (other == com.idklabs.blight.shared.proto.Script.ScriptLogLevel.getDefaultInstance()) return this;
+        if (other.hasLevel()) {
+          setLevel(other.getLevel());
+        }
+        this.mergeUnknownFields(other.getUnknownFields());
+        return this;
+      }
+
+      public final boolean isInitialized() {
+        if (!hasLevel()) {
+          
+          return false;
+        }
+        return true;
+      }
+
+      public Builder mergeFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws java.io.IOException {
+        com.idklabs.blight.shared.proto.Script.ScriptLogLevel parsedMessage = null;
+        try {
+          parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
+        } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+          parsedMessage = (com.idklabs.blight.shared.proto.Script.ScriptLogLevel) e.getUnfinishedMessage();
+          throw e;
+        } finally {
+          if (parsedMessage != null) {
+            mergeFrom(parsedMessage);
+          }
+        }
+        return this;
+      }
+      private int bitField0_;
+
+      private com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level level_ = com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level.DEBUG;
+      /**
+       * <code>required .com.idklabs.blight.shared.proto.ScriptLogLevel.Level level = 1;</code>
+       */
+      public boolean hasLevel() {
+        return ((bitField0_ & 0x00000001) == 0x00000001);
+      }
+      /**
+       * <code>required .com.idklabs.blight.shared.proto.ScriptLogLevel.Level level = 1;</code>
+       */
+      public com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level getLevel() {
+        return level_;
+      }
+      /**
+       * <code>required .com.idklabs.blight.shared.proto.ScriptLogLevel.Level level = 1;</code>
+       */
+      public Builder setLevel(com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level value) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        bitField0_ |= 0x00000001;
+        level_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required .com.idklabs.blight.shared.proto.ScriptLogLevel.Level level = 1;</code>
+       */
+      public Builder clearLevel() {
+        bitField0_ = (bitField0_ & ~0x00000001);
+        level_ = com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level.DEBUG;
+        onChanged();
+        return this;
+      }
+
+      // @@protoc_insertion_point(builder_scope:com.idklabs.blight.shared.proto.ScriptLogLevel)
+    }
+
+    static {
+      defaultInstance = new ScriptLogLevel(true);
+      defaultInstance.initFields();
+    }
+
+    // @@protoc_insertion_point(class_scope:com.idklabs.blight.shared.proto.ScriptLogLevel)
+  }
+
+  public interface ScriptLogOrBuilder extends
+      // @@protoc_insertion_point(interface_extends:com.idklabs.blight.shared.proto.ScriptLog)
+      com.google.protobuf.MessageOrBuilder {
+
+    /**
+     * <code>required .com.idklabs.blight.shared.proto.ScriptLogLevel.Level level = 1;</code>
+     */
+    boolean hasLevel();
+    /**
+     * <code>required .com.idklabs.blight.shared.proto.ScriptLogLevel.Level level = 1;</code>
+     */
+    com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level getLevel();
+
+    /**
+     * <code>required string log = 2;</code>
+     */
+    boolean hasLog();
+    /**
+     * <code>required string log = 2;</code>
+     */
+    java.lang.String getLog();
+    /**
+     * <code>required string log = 2;</code>
+     */
+    com.google.protobuf.ByteString
+        getLogBytes();
+  }
+  /**
+   * Protobuf type {@code com.idklabs.blight.shared.proto.ScriptLog}
+   */
+  public static final class ScriptLog extends
+      com.google.protobuf.GeneratedMessage implements
+      // @@protoc_insertion_point(message_implements:com.idklabs.blight.shared.proto.ScriptLog)
+      ScriptLogOrBuilder {
+    // Use ScriptLog.newBuilder() to construct.
+    private ScriptLog(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
+      super(builder);
+      this.unknownFields = builder.getUnknownFields();
+    }
+    private ScriptLog(boolean noInit) { this.unknownFields = com.google.protobuf.UnknownFieldSet.getDefaultInstance(); }
+
+    private static final ScriptLog defaultInstance;
+    public static ScriptLog getDefaultInstance() {
+      return defaultInstance;
+    }
+
+    public ScriptLog getDefaultInstanceForType() {
+      return defaultInstance;
+    }
+
+    private final com.google.protobuf.UnknownFieldSet unknownFields;
+    @java.lang.Override
+    public final com.google.protobuf.UnknownFieldSet
+        getUnknownFields() {
+      return this.unknownFields;
+    }
+    private ScriptLog(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      initFields();
+      int mutable_bitField0_ = 0;
+      com.google.protobuf.UnknownFieldSet.Builder unknownFields =
+          com.google.protobuf.UnknownFieldSet.newBuilder();
+      try {
+        boolean done = false;
+        while (!done) {
+          int tag = input.readTag();
+          switch (tag) {
+            case 0:
+              done = true;
+              break;
+            default: {
+              if (!parseUnknownField(input, unknownFields,
+                                     extensionRegistry, tag)) {
+                done = true;
+              }
+              break;
+            }
+            case 8: {
+              int rawValue = input.readEnum();
+              com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level value = com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level.valueOf(rawValue);
+              if (value == null) {
+                unknownFields.mergeVarintField(1, rawValue);
+              } else {
+                bitField0_ |= 0x00000001;
+                level_ = value;
+              }
+              break;
+            }
+            case 18: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000002;
+              log_ = bs;
+              break;
+            }
+          }
+        }
+      } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+        throw e.setUnfinishedMessage(this);
+      } catch (java.io.IOException e) {
+        throw new com.google.protobuf.InvalidProtocolBufferException(
+            e.getMessage()).setUnfinishedMessage(this);
+      } finally {
+        this.unknownFields = unknownFields.build();
+        makeExtensionsImmutable();
+      }
+    }
+    public static final com.google.protobuf.Descriptors.Descriptor
+        getDescriptor() {
+      return com.idklabs.blight.shared.proto.Script.internal_static_com_idklabs_blight_shared_proto_ScriptLog_descriptor;
+    }
+
+    protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
+        internalGetFieldAccessorTable() {
+      return com.idklabs.blight.shared.proto.Script.internal_static_com_idklabs_blight_shared_proto_ScriptLog_fieldAccessorTable
+          .ensureFieldAccessorsInitialized(
+              com.idklabs.blight.shared.proto.Script.ScriptLog.class, com.idklabs.blight.shared.proto.Script.ScriptLog.Builder.class);
+    }
+
+    public static com.google.protobuf.Parser<ScriptLog> PARSER =
+        new com.google.protobuf.AbstractParser<ScriptLog>() {
+      public ScriptLog parsePartialFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws com.google.protobuf.InvalidProtocolBufferException {
+        return new ScriptLog(input, extensionRegistry);
+      }
+    };
+
+    @java.lang.Override
+    public com.google.protobuf.Parser<ScriptLog> getParserForType() {
+      return PARSER;
+    }
+
+    private int bitField0_;
+    public static final int LEVEL_FIELD_NUMBER = 1;
+    private com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level level_;
+    /**
+     * <code>required .com.idklabs.blight.shared.proto.ScriptLogLevel.Level level = 1;</code>
+     */
+    public boolean hasLevel() {
+      return ((bitField0_ & 0x00000001) == 0x00000001);
+    }
+    /**
+     * <code>required .com.idklabs.blight.shared.proto.ScriptLogLevel.Level level = 1;</code>
+     */
+    public com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level getLevel() {
+      return level_;
+    }
+
+    public static final int LOG_FIELD_NUMBER = 2;
+    private java.lang.Object log_;
+    /**
+     * <code>required string log = 2;</code>
+     */
+    public boolean hasLog() {
+      return ((bitField0_ & 0x00000002) == 0x00000002);
+    }
+    /**
+     * <code>required string log = 2;</code>
+     */
+    public java.lang.String getLog() {
+      java.lang.Object ref = log_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          log_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>required string log = 2;</code>
+     */
+    public com.google.protobuf.ByteString
+        getLogBytes() {
+      java.lang.Object ref = log_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        log_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
+    private void initFields() {
+      level_ = com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level.DEBUG;
+      log_ = "";
+    }
+    private byte memoizedIsInitialized = -1;
+    public final boolean isInitialized() {
+      byte isInitialized = memoizedIsInitialized;
+      if (isInitialized == 1) return true;
+      if (isInitialized == 0) return false;
+
+      if (!hasLevel()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      if (!hasLog()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      memoizedIsInitialized = 1;
+      return true;
+    }
+
+    public void writeTo(com.google.protobuf.CodedOutputStream output)
+                        throws java.io.IOException {
+      getSerializedSize();
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        output.writeEnum(1, level_.getNumber());
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        output.writeBytes(2, getLogBytes());
+      }
+      getUnknownFields().writeTo(output);
+    }
+
+    private int memoizedSerializedSize = -1;
+    public int getSerializedSize() {
+      int size = memoizedSerializedSize;
+      if (size != -1) return size;
+
+      size = 0;
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeEnumSize(1, level_.getNumber());
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeBytesSize(2, getLogBytes());
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSerializedSize = size;
@@ -1032,8 +1520,10 @@ public final class Script {
 
       public Builder clear() {
         super.clear();
-        level_ = com.idklabs.blight.shared.proto.Script.ScriptLog.Level.DEBUG;
+        level_ = com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level.DEBUG;
         bitField0_ = (bitField0_ & ~0x00000001);
+        log_ = "";
+        bitField0_ = (bitField0_ & ~0x00000002);
         return this;
       }
 
@@ -1066,6 +1556,10 @@ public final class Script {
           to_bitField0_ |= 0x00000001;
         }
         result.level_ = level_;
+        if (((from_bitField0_ & 0x00000002) == 0x00000002)) {
+          to_bitField0_ |= 0x00000002;
+        }
+        result.log_ = log_;
         result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
@@ -1085,12 +1579,21 @@ public final class Script {
         if (other.hasLevel()) {
           setLevel(other.getLevel());
         }
+        if (other.hasLog()) {
+          bitField0_ |= 0x00000002;
+          log_ = other.log_;
+          onChanged();
+        }
         this.mergeUnknownFields(other.getUnknownFields());
         return this;
       }
 
       public final boolean isInitialized() {
         if (!hasLevel()) {
+          
+          return false;
+        }
+        if (!hasLog()) {
           
           return false;
         }
@@ -1116,23 +1619,23 @@ public final class Script {
       }
       private int bitField0_;
 
-      private com.idklabs.blight.shared.proto.Script.ScriptLog.Level level_ = com.idklabs.blight.shared.proto.Script.ScriptLog.Level.DEBUG;
+      private com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level level_ = com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level.DEBUG;
       /**
-       * <code>required .com.idklabs.blight.shared.proto.ScriptLog.Level level = 1;</code>
+       * <code>required .com.idklabs.blight.shared.proto.ScriptLogLevel.Level level = 1;</code>
        */
       public boolean hasLevel() {
         return ((bitField0_ & 0x00000001) == 0x00000001);
       }
       /**
-       * <code>required .com.idklabs.blight.shared.proto.ScriptLog.Level level = 1;</code>
+       * <code>required .com.idklabs.blight.shared.proto.ScriptLogLevel.Level level = 1;</code>
        */
-      public com.idklabs.blight.shared.proto.Script.ScriptLog.Level getLevel() {
+      public com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level getLevel() {
         return level_;
       }
       /**
-       * <code>required .com.idklabs.blight.shared.proto.ScriptLog.Level level = 1;</code>
+       * <code>required .com.idklabs.blight.shared.proto.ScriptLogLevel.Level level = 1;</code>
        */
-      public Builder setLevel(com.idklabs.blight.shared.proto.Script.ScriptLog.Level value) {
+      public Builder setLevel(com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level value) {
         if (value == null) {
           throw new NullPointerException();
         }
@@ -1142,11 +1645,87 @@ public final class Script {
         return this;
       }
       /**
-       * <code>required .com.idklabs.blight.shared.proto.ScriptLog.Level level = 1;</code>
+       * <code>required .com.idklabs.blight.shared.proto.ScriptLogLevel.Level level = 1;</code>
        */
       public Builder clearLevel() {
         bitField0_ = (bitField0_ & ~0x00000001);
-        level_ = com.idklabs.blight.shared.proto.Script.ScriptLog.Level.DEBUG;
+        level_ = com.idklabs.blight.shared.proto.Script.ScriptLogLevel.Level.DEBUG;
+        onChanged();
+        return this;
+      }
+
+      private java.lang.Object log_ = "";
+      /**
+       * <code>required string log = 2;</code>
+       */
+      public boolean hasLog() {
+        return ((bitField0_ & 0x00000002) == 0x00000002);
+      }
+      /**
+       * <code>required string log = 2;</code>
+       */
+      public java.lang.String getLog() {
+        java.lang.Object ref = log_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            log_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>required string log = 2;</code>
+       */
+      public com.google.protobuf.ByteString
+          getLogBytes() {
+        java.lang.Object ref = log_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          log_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>required string log = 2;</code>
+       */
+      public Builder setLog(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000002;
+        log_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required string log = 2;</code>
+       */
+      public Builder clearLog() {
+        bitField0_ = (bitField0_ & ~0x00000002);
+        log_ = getDefaultInstance().getLog();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required string log = 2;</code>
+       */
+      public Builder setLogBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000002;
+        log_ = value;
         onChanged();
         return this;
       }
@@ -1829,6 +2408,11 @@ public final class Script {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_com_idklabs_blight_shared_proto_ScriptExec_fieldAccessorTable;
   private static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_com_idklabs_blight_shared_proto_ScriptLogLevel_descriptor;
+  private static
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_com_idklabs_blight_shared_proto_ScriptLogLevel_fieldAccessorTable;
+  private static final com.google.protobuf.Descriptors.Descriptor
     internal_static_com_idklabs_blight_shared_proto_ScriptLog_descriptor;
   private static
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -1849,13 +2433,16 @@ public final class Script {
     java.lang.String[] descriptorData = {
       "\n\014script.proto\022\037com.idklabs.blight.share" +
       "d.proto\"+\n\nScriptExec\022\016\n\006script\030\001 \002(\t\022\r\n" +
-      "\005latch\030\002 \002(\t\"u\n\tScriptLog\022?\n\005level\030\001 \002(\016" +
-      "20.com.idklabs.blight.shared.proto.Scrip" +
-      "tLog.Level\"\'\n\005Level\022\t\n\005DEBUG\020\001\022\010\n\004INFO\020\002" +
-      "\022\t\n\005ERROR\020\003\"{\n\013ScriptState\022A\n\005state\030\001 \002(" +
-      "\01622.com.idklabs.blight.shared.proto.Scri" +
-      "ptState.State\022\r\n\005latch\030\002 \002(\t\"\032\n\005State\022\007\n" +
-      "\003RUN\020\001\022\010\n\004STOP\020\002"
+      "\005latch\030\002 \002(\t\"\177\n\016ScriptLogLevel\022D\n\005level\030" +
+      "\001 \002(\01625.com.idklabs.blight.shared.proto." +
+      "ScriptLogLevel.Level\"\'\n\005Level\022\t\n\005DEBUG\020\001" +
+      "\022\010\n\004INFO\020\002\022\t\n\005ERROR\020\003\"^\n\tScriptLog\022D\n\005le" +
+      "vel\030\001 \002(\01625.com.idklabs.blight.shared.pr" +
+      "oto.ScriptLogLevel.Level\022\013\n\003log\030\002 \002(\t\"{\n" +
+      "\013ScriptState\022A\n\005state\030\001 \002(\01622.com.idklab" +
+      "s.blight.shared.proto.ScriptState.State\022",
+      "\r\n\005latch\030\002 \002(\t\"\032\n\005State\022\007\n\003RUN\020\001\022\010\n\004STOP" +
+      "\020\002"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
         new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {
@@ -1875,14 +2462,20 @@ public final class Script {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_com_idklabs_blight_shared_proto_ScriptExec_descriptor,
         new java.lang.String[] { "Script", "Latch", });
-    internal_static_com_idklabs_blight_shared_proto_ScriptLog_descriptor =
+    internal_static_com_idklabs_blight_shared_proto_ScriptLogLevel_descriptor =
       getDescriptor().getMessageTypes().get(1);
+    internal_static_com_idklabs_blight_shared_proto_ScriptLogLevel_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_com_idklabs_blight_shared_proto_ScriptLogLevel_descriptor,
+        new java.lang.String[] { "Level", });
+    internal_static_com_idklabs_blight_shared_proto_ScriptLog_descriptor =
+      getDescriptor().getMessageTypes().get(2);
     internal_static_com_idklabs_blight_shared_proto_ScriptLog_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_com_idklabs_blight_shared_proto_ScriptLog_descriptor,
-        new java.lang.String[] { "Level", });
+        new java.lang.String[] { "Level", "Log", });
     internal_static_com_idklabs_blight_shared_proto_ScriptState_descriptor =
-      getDescriptor().getMessageTypes().get(2);
+      getDescriptor().getMessageTypes().get(3);
     internal_static_com_idklabs_blight_shared_proto_ScriptState_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_com_idklabs_blight_shared_proto_ScriptState_descriptor,

@@ -1,7 +1,7 @@
 package com.idklabs.blight.node.client;
 
 /**
- * Created by nick.caballero on 8/24/15.
+ * @author nick.caballero
  */
 public class ConnectionState {
     public enum State {

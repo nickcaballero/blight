@@ -1,10 +1,6 @@
 package com.idklabs.blight.node;
 
-import com.hazelcast.client.HazelcastClient;
-import com.hazelcast.client.config.ClientConfig;
-import com.hazelcast.core.HazelcastInstance;
 import com.idklabs.blight.node.client.Client;
-import com.idklabs.blight.node.client.HazelcastProvider;
 import com.idklabs.blight.node.gyro.AhrsConsumer;
 import com.idklabs.blight.node.gyro.DeviceController;
 import com.idklabs.blight.node.gyro.RemoteConsumer;
@@ -15,12 +11,9 @@ import com.pi4j.io.gpio.GpioController;
 import com.pi4j.io.gpio.GpioFactory;
 
 import java.io.IOException;
-import java.net.InetSocketAddress;
-
-import static com.google.common.base.Preconditions.checkState;
 
 /**
- * Created by nick.caballero on 8/20/15.
+ * @author nick.caballero
  */
 public class Node {
 
@@ -63,8 +56,8 @@ public class Node {
             this.scriptController.updateState(scriptState);
         });
 
-        this.client.addConsumer(Script.ScriptLog.class, (client1, scriptLog) -> {
-            this.scriptController.updateLog(scriptLog);
+        this.client.addConsumer(Script.ScriptLogLevel.class, (session, scriptLogLevel) -> {
+            this.scriptController.updateLog(scriptLogLevel);
         });
 
         this.ahrsConsumer = ahrsConsumer;

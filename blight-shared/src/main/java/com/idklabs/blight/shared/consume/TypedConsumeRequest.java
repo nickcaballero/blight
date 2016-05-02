@@ -9,7 +9,7 @@ import java.util.Collections;
 import java.util.Set;
 
 /**
- * Created by nick.caballero on 8/22/15.
+ * @author nick.caballero
  */
 public class TypedConsumeRequest extends ConsumeRequest {
 

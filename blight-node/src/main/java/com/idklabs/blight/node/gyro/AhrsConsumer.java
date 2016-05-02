@@ -1,11 +1,9 @@
 package com.idklabs.blight.node.gyro;
 
 import com.google.common.base.Throwables;
-import com.idklabs.blight.node.Node;
 import com.idklabs.blight.node.NodeConfiguration;
 import com.idklabs.blight.node.ahrs.Ahrs;
-import com.idklabs.blight.shared.consume.ConsumeRequest;
-import com.idklabs.blight.shared.consume.ConsumeRequestHandler;
+import com.idklabs.blight.shared.consume.AbstractCoalescingConsumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,9 +11,9 @@ import java.lang.reflect.Constructor;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
- * Created by nick.caballero on 8/21/15.
+ * @author nick.caballero
  */
-public class AhrsConsumer extends ConsumeRequestHandler<ConsumeRequest> implements Runnable {
+public class AhrsConsumer extends AbstractCoalescingConsumer implements Runnable {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AhrsConsumer.class);
 

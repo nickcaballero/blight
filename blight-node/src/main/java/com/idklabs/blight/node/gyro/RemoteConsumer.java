@@ -6,7 +6,8 @@ import com.idklabs.blight.shared.proto.Consume;
 /**
  * @author nick.caballero
  */
-public class RemoteConsumer extends AbstractConsumer {
+public class RemoteConsumer extends AbstractLastHonoredConsumer {
+
     private final Client client;
 
     public RemoteConsumer(AhrsConsumer ahrsConsumer, Client client) {

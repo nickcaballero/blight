@@ -1,6 +1,9 @@
 package com.idklabs.blight.integration;
 
+import static org.mockito.Mockito.mock;
+
 import com.google.common.collect.Iterables;
+import com.hazelcast.core.HazelcastInstance;
 import com.idklabs.blight.master.Master;
 import com.idklabs.blight.master.model.Node;
 import com.idklabs.blight.node.AbstractNodeTest;
@@ -23,6 +26,7 @@ public class AbstractIntegrationTest extends AbstractNodeTest {
 
     protected Master master;
     protected InetSocketAddress serverAddress;
+    protected HazelcastInstance hazelcastInstance;
 
     @Override
     @Before
@@ -34,7 +38,8 @@ public class AbstractIntegrationTest extends AbstractNodeTest {
                 tempSocket.getLocalPort());
         tempSocket.close();
 
-        master = new Master(serverAddress);
+        hazelcastInstance = mockHazelcastInstance();
+        master = new Master(serverAddress, hazelcastInstance);
     }
 
     @After
@@ -62,6 +67,10 @@ public class AbstractIntegrationTest extends AbstractNodeTest {
     @Override
     protected Client mockClient() throws Exception {
         return Mockito.spy(Client.class);
+    }
+
+    protected HazelcastInstance mockHazelcastInstance() {
+        return mock(HazelcastInstance.class);
     }
 
     protected Node getConnectedNode() {

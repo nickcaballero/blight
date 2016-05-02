@@ -2,28 +2,66 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Box Pipeline</title>
-    <link rel="stylesheet" type="text/css"
-          href="https://cdn.rawgit.com/clientIO/joint/v0.9.5/dist/joint.min.css"/>
-    <link rel="stylesheet" type="text/css"
-          href="https://cdnjs.cloudflare.com/ajax/libs/qtip2/2.2.1/jquery.qtip.min.css"/>
-    <link rel="stylesheet" type="text/css"
-          href="https://cdnjs.cloudflare.com/ajax/libs/jquery.perfect-scrollbar/0.6.7/css/perfect-scrollbar.min.css"/>
+    <title>Blight</title>
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-1q8mTJOASx8j1Au+a5WDVnPi2lkFfwwEAa8hDDdjZlpLegxhjVME1fgjWPGmkzs7"
+          crossorigin="anonymous">
 
-    <!--<link rel="stylesheet/less" type="text/css" href="css/common.less"/>-->
+    <link rel="stylesheet/less" type="text/css" href="css/common.less"/>
     <script type="text/javascript"
             src="https://cdnjs.cloudflare.com/ajax/libs/less.js/2.5.3/less.min.js"></script>
-
     <script type="text/javascript"
             src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.20/require.min.js"></script>
     <script type="text/javascript"
             src="js/require-config.js"></script>
     <script type="text/javascript"
-            src="app/js/require-config.js"></script>
-    <script type="text/javascript"
             src="js/main.js"></script>
 </head>
 <body>
-<textarea id="boxScript"></textarea>
+<div ng-controller="MainController" class="container-fluid" ng-cloak>
+    <div class="row">
+        <div class="col-md-7">
+            <div ui-ace="{onLoad: aceLoaded}" ng-model="script" style="height: 600px"></div>
+            <hr/>
+            <div class="text-right">
+                <button ng-click="testScript()" class="btn btn-primary btn-xs">Test</button>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <virtual-node nodes="virtualNodes"
+                          animate="virtualNodes.animate"
+                          focused-node="virtualNodes.focused"
+                          highlight-node="virtualNodes.highlight"
+                          height="400" width="'auto'"></virtual-node>
+            <div class="text-right">
+                <button ng-click="addVirtualNode()" class="btn btn-primary btn-xs">New</button>
+                <button ng-click="layoutVirtualNodes()" class="btn btn-xs">Relayout</button>
+                <button ng-click="shuffleVirtualNodes()" class="btn btn-xs">Shuffle</button>
+                <button ng-click="clearVirtualNodes()" class="btn btn-danger btn-xs">Clear</button>
+            </div>
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>State</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr ng-repeat="node in virtualNodes" ng-mouseover="highlightVirtualNode(node)" ng-mouseleave="highlightVirtualNode(null)">
+                    <td>
+                        <fieldset ng-disabled="virtualNodes.animate" ng-include="'./virtualNode.html'"></fieldset>
+                    </td>
+                    <td>
+                        <fieldset ng-disabled="virtualNodes.animate">
+                            <button ng-click="focusVirtualNode(node)" class="btn btn-xs" ng-class="{'btn-success': isFocusedVirtualNode(node)}">Focus</button>
+                            <button ng-click="removeVirtualNode(node)" class="btn btn-danger btn-xs">Remove</button>
+                        </fieldset>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 </body>
 </html>

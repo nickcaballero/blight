@@ -2,7 +2,6 @@ package com.idklabs.blight.node.gyro;
 
 import com.google.common.collect.ImmutableSet;
 import com.idklabs.blight.node.ahrs.Ahrs;
-import com.idklabs.blight.shared.consume.ConsumeRequest;
 import com.idklabs.blight.shared.proto.Consume;
 import com.idklabs.blight.shared.proto.Consume.Request.Type;
 import com.idklabs.blight.shared.proto.Sensor;
@@ -13,9 +12,9 @@ import java.util.Collections;
 import java.util.Set;
 
 /**
- * Created by nick.caballero on 8/22/15.
+ * @author nick.caballero
  */
-public abstract class AbstractConsumer implements Runnable {
+public abstract class AbstractLastHonoredConsumer implements Runnable {
 
     private final Logger LOGGER = LoggerFactory.getLogger(getClass());
 
@@ -23,11 +22,11 @@ public abstract class AbstractConsumer implements Runnable {
     private final Object lock;
 
     private volatile Set<Type> consumptionTypes;
-    private volatile ConsumeRequest request;
+    private volatile Consume.Request request;
 
     private boolean consume;
 
-    public AbstractConsumer(AhrsConsumer ahrsConsumer) {
+    public AbstractLastHonoredConsumer(AhrsConsumer ahrsConsumer) {
         this.ahrsConsumer = ahrsConsumer;
         this.lock = new Object();
     }
@@ -58,7 +57,7 @@ public abstract class AbstractConsumer implements Runnable {
     }
 
     protected void interrupted(InterruptedException e) {
-        // Does nothing by default
+        syncStopConsuming();
     }
 
     protected abstract void handleResponse(Consume.Response response) throws Exception;
@@ -159,6 +158,16 @@ public abstract class AbstractConsumer implements Runnable {
         lock.notifyAll();
     }
 
+    private void syncStartConsuming(Consume.Request message) {
+        consume = true;
+        consumptionTypes = ImmutableSet.copyOf(message.getTypesList());
+        if (request == null || request.getRate() != message.getRate()) {
+            request = message;
+            ahrsConsumer.addRequest(message);
+        }
+        lock.notifyAll();
+    }
+
     public void handleMessage(Consume.Request message) {
         synchronized (lock) {
             if (message.getRate() == 0 || message.getTypesCount() == 0) {
@@ -166,13 +175,7 @@ public abstract class AbstractConsumer implements Runnable {
                     syncStopConsuming();
                 }
             } else if (isNewRequest(message)) {
-                consume = true;
-                consumptionTypes = ImmutableSet.copyOf(message.getTypesList());
-                if (request == null || request.getRate() != message.getRate()) {
-                    request = new ConsumeRequest(message.getRate());
-                    ahrsConsumer.addRequest(request);
-                }
-                lock.notifyAll();
+                syncStartConsuming(message);
             }
         }
     }

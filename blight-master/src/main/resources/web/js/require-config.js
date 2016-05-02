@@ -1,25 +1,23 @@
 require.config({
     baseUrl: 'js',
     paths: {
+        jquery: 'https://cdnjs.cloudflare.com/ajax/libs/jquery/2.2.3/jquery.min',
         qtip: 'https://cdnjs.cloudflare.com/ajax/libs/qtip2/2.2.1/jquery.qtip.min',
         scrollbar: 'https://cdnjs.cloudflare.com/ajax/libs/jquery.perfect-scrollbar/0.6.7/js/min/perfect-scrollbar.min',
         raphael: 'https://cdnjs.cloudflare.com/ajax/libs/raphael/2.1.4/raphael-min',
-        three: 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r71/three.min',
+        three: 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r76/three.min',
+        'three/controls/orbit': 'https://cdn.rawgit.com/mrdoob/three.js/r76/examples/js/controls/OrbitControls',
+        'three/modifiers/subdivision': 'https://cdn.rawgit.com/mrdoob/three.js/r76/examples/js/modifiers/SubdivisionModifier',
+        cola: 'http://marvl.infotech.monash.edu/webcola/cola.min',
         colorWheel: 'https://cdn.rawgit.com/jweir/colorwheel/b1f61d6dbad207832a53c6eb3b0d0fbbdd69da95/colorwheel',
-        canvasjs: 'https://cdnjs.cloudflare.com/ajax/libs/canvasjs/1.7.0/canvasjs.min',
-
-        backbone: 'https://cdnjs.cloudflare.com/ajax/libs/backbone.js/1.2.1/backbone-min',
-        graphlib: 'https://cdn.rawgit.com/cpettitt/graphlib/v1.0.7/dist/graphlib.core',
-        dagre: 'https://cdn.rawgit.com/cpettitt/dagre/v0.7.4/dist/dagre.min',
-
-        underscore: 'https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.8.3/underscore-min',
-        'joint-core': 'https://cdn.rawgit.com/clientIO/joint/v0.9.5/dist/joint.core',
-        'joint-layout': 'https://cdn.rawgit.com/clientIO/joint/v0.9.5/dist/joint.layout.DirectedGraph.min',
-        'joint-devs': 'https://cdn.rawgit.com/clientIO/joint/master/dist/joint.shapes.devs.min',
-
         text: 'https://cdnjs.cloudflare.com/ajax/libs/require-text/2.0.12/text.min',
-
-        util: '../app/js/util'
+        lodash: 'https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.11.2/lodash.min',
+        d3: 'https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.6/d3.min',
+        'angular-core': 'https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.5.5/angular.min',
+        'angular-resource': 'https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.5.5/angular-resource.min',
+        'angular-ace': 'https://cdn.rawgit.com/angular-ui/ui-ace/v0.2.3/ui-ace.min',
+        ace: 'https://cdn.rawgit.com/ajaxorg/ace-builds/v1.2.3/src-min-noconflict/ace',
+        'ace-tools': 'https://cdn.rawgit.com/ajaxorg/ace-builds/v1.2.3/src-min-noconflict/ext-language_tools'
     },
     shim: {
         colorWheel: {
@@ -29,20 +27,34 @@ require.config({
         three: {
             exports: 'THREE'
         },
-        'joint-layout': {
-            deps: ['joint', 'dagre', 'graphlib'],
-            exports: 'joint.layout.DirectedGraph',
-            init: function (joint, dagre) {
-                window.dagre = dagre;
-            }
+        'three/controls/orbit': {
+            deps: ['three'],
+            exports: 'THREE.OrbitControls'
         },
-        'joint-devs': {
-            deps: ['joint'],
-            exports: 'joint.shapes.devs'
+        'three/modifiers/subdivision': {
+            deps: ['three'],
+            exports: 'THREE.SubdivisionModifier'
+        },
+        'angular-core': {
+            exports: "angular"
+        },
+        'angular-resource': {
+            deps: ['angular-core'],
+            exports: 'angular'
+        },
+        'angular-ace': {
+            deps: ['angular', 'ace', 'ace-tools'],
+            exports: 'angular'
+        },
+        'ace': {
+            exports: 'ace'
+        },
+        'ace-tools': {
+            deps: ['ace'],
+            exports: 'ace'
+        },
+        cola: {
+            exports: 'cola'
         }
-    },
-    packages: [{
-        name: 'pipeline',
-        location: '../app/js/pipeline'
-    }]
+    }
 });

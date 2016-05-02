@@ -1,12 +1,12 @@
 package com.idklabs.blight.node.client;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import com.hazelcast.client.HazelcastClient;
 import com.hazelcast.client.config.ClientConfig;
 import com.hazelcast.core.HazelcastInstance;
 
 import java.net.InetSocketAddress;
-
-import static com.google.common.base.Preconditions.checkState;
 
 /**
  * @author nick.caballero
@@ -22,8 +22,10 @@ public class HazelcastProvider {
         client.subscribe(state -> {
             switch (state.getState()) {
                 case DISCONNECTED:
-                    this.hazelcastInstance.shutdown();
-                    this.hazelcastInstance = null;
+                    if (this.hazelcastInstance != null) {
+                        this.hazelcastInstance.shutdown();
+                        this.hazelcastInstance = null;
+                    }
                     break;
             }
         });

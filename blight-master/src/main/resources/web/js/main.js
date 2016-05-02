@@ -1,62 +1,94 @@
-require(['jquery'], function ($) {
-    var boxes = {};
+require(['jquery', 'angular', 'lodash', 'angular-ace',
+    './service/masterService', './service/editorService', './service/virtualNodeService'], function ($, angular) {
+    var app = angular.module('app', ['masterService', 'editorService', 'virtualNodeService', 'ui.ace']);
 
-    var socketPrefix = (location.protocol == 'https:' ? 'wss' : 'ws') + '://' + location.host;
-    var masterSocket = new WebSocket(socketPrefix + '/master/socket');
-    setupRpc(masterSocket, function (data) {
-        const id = data.node.id;
-        if (data.state == 'CONNECTED') {
-            boxes[id] = new WebSocket(socketPrefix + '/node/socket/' + id);
-            setupRpc(boxes[id]);
-        } else {
-            delete boxes[id];
-        }
-    });
+    var initialScript =
+        `var colors = ['red','green','blue'];
+var randomNumber = Math.floor(Math.random() * 3);
+var randomColor = colors[randomNumber];
 
-    $(function () {
-        $('#boxScript').change(function () {
-            var script = $(this).val();
+colors.forEach(color => node.led(color, 0));
+node.led(randomColor, 100);`;
 
-            rpc(masterSocket, 'latch/create', null, function (latch) {
-                $.each(boxes, function (id, socket) {
-                    send(socket, 'script', {
-                        script: script,
-                        latch: latch
-                    });
-                });
+    app.controller('MainController', function ($scope, masterService, virtualNodeService, editorService) {
+        $scope.nodeMonitor = masterService.nodeMonitor();
+        $scope.virtualNodes = [];
 
-                setTimeout(function () {
-                    send(masterSocket, 'latch/release', latch);
-                }, 2000);
+        $scope.testScript = () => {
+            $scope.stopTest();
+            $scope.virtualNodes.forEach(node => {
+                setTimeout(node.compile($scope.script), 1);
             });
-        });
-    });
+        };
 
-    function setupRpc(socket, callback) {
-        socket.rpcCallbacks = {};
-        socket.onmessage = function (event) {
-            var data = JSON.parse(event.data);
-            let callbacks = socket.rpcCallbacks;
-            if (data.id && callbacks[data.id]) {
-                let fn = callbacks[data.id];
-                delete callbacks[data.id];
-                fn(data.payload);
+        $scope.stopTest = () => {
+            $scope.virtualNodes.forEach(node => node.stop());
+        };
+
+        $scope.publish = () => {
+            masterService.latch()
+                .then(latch =>
+                    $scope.nodeMonitor.nodes.forEach(node => node.sendScript($scope.script, latch.id))
+                )
+                .finally(latch => latch.release());
+        };
+
+        $scope.layoutVirtualNodes = () => {
+            let layout = virtualNodeService.layout($scope.virtualNodes);
+            let frame = 0;
+            $scope.virtualNodes.animate = () => {
+                let stop = !layout();
+                if (stop) {
+                    delete $scope.virtualNodes.animate;
+                }
+                if (++frame == 5 || stop) {
+                    frame = 0;
+                    $scope.$digest();
+                }
+            };
+        };
+
+        $scope.shuffleVirtualNodes = () => {
+            $scope.virtualNodes.forEach(node => {
+                node.state.position.x = node.state.position.y = node.state.position.z = 0;
+            });
+            $scope.layoutVirtualNodes();
+        };
+
+        $scope.clearVirtualNodes = () => {
+            $scope.virtualNodes.slice(0).forEach(node => $scope.removeVirtualNode(node));
+        };
+
+        $scope.addVirtualNode = () => {
+            $scope.virtualNodes.push(virtualNodeService.build($scope));
+            $scope.layoutVirtualNodes();
+        };
+
+        $scope.focusVirtualNode = (node) => {
+            if ($scope.isFocusedVirtualNode(node)) {
+                delete $scope.virtualNodes.focused;
             } else {
-                callback && callback(data);
+                $scope.virtualNodes.focused = node;
             }
         };
-    }
 
-    function rpc(socket, method, payload, callback) {
-        let id = Math.random().toString(36).substring(7, 12);
-        send(socket, method, {
-            id: id,
-            payload: payload
-        });
-        socket.rpcCallbacks[id] = callback;
-    }
+        $scope.highlightVirtualNode = (node) => $scope.virtualNodes.highlight = node;
 
-    function send(socket, method, payload) {
-        return socket.send(method + '|' + JSON.stringify(payload));
-    }
+        $scope.isFocusedVirtualNode = (node) => $scope.virtualNodes.focused === node;
+
+        $scope.removeVirtualNode = (node) => {
+            node.stop();
+            let index = $scope.virtualNodes.indexOf(node);
+            $scope.virtualNodes.splice(index, 1);
+        };
+
+        $scope.aceLoaded = editorService.configure;
+
+        // Initialize
+        $scope.script = initialScript;
+        _.times(3, () => $scope.addVirtualNode());
+        $scope.testScript();
+    });
+
+    angular.bootstrap(angular.element(document), ['app']);
 });

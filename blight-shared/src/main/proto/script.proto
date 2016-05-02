@@ -5,13 +5,18 @@ message ScriptExec {
     required string latch = 2;
 }
 
-message ScriptLog {
+message ScriptLogLevel {
     enum Level {
         DEBUG = 1;
         INFO = 2;
         ERROR = 3;
     }
     required Level level = 1;
+}
+
+message ScriptLog {
+    required ScriptLogLevel.Level level = 1;
+    required string log = 2;
 }
 
 message ScriptState {

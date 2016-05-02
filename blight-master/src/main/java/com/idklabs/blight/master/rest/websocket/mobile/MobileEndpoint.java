@@ -1,7 +1,6 @@
 package com.idklabs.blight.master.rest.websocket.mobile;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.base.Predicate;
 import com.google.common.base.Throwables;
 import com.google.protobuf.Message;
 import com.idklabs.blight.master.Master;
@@ -15,6 +14,7 @@ import org.eclipse.jetty.websocket.api.annotations.OnWebSocketConnect;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 
 /**
  * @author nick.caballero
@@ -36,7 +36,7 @@ public class MobileEndpoint extends AbstractEndpoint implements Client<MobileEnd
         master.addClient(this);
     }
 
-    @AbstractEndpoint.Handler("consumeResponse")
+    @Handler("consumeResponse")
     public void handleConsumeResponse(Consume.Response response) {
         messageConsumer.consume(response);
     }

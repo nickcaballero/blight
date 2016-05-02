@@ -1,13 +1,18 @@
 package com.idklabs.blight.integration;
 
-import com.idklabs.blight.shared.TestUtil;
+import static com.idklabs.blight.shared.TestUtil.lockingTest;
+import static com.idklabs.blight.shared.TestUtil.unlockRealAnswer;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.Matchers.any;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
+
+import com.idklabs.blight.node.i2c.BarometerDevice;
 import com.idklabs.blight.shared.proto.Consume;
-import org.junit.Assert;
+import com.pi4j.io.i2c.I2CBus;
 import org.junit.Test;
 
 import java.util.Arrays;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
 
 /**
  * @author nick.caballero
@@ -18,30 +23,41 @@ public class ReadingConsumerTest extends AbstractIntegrationTest {
     public void testServerReceivesResponse() throws Exception {
         start();
 
-        Future<Boolean> future = TestUtil.lockingTest(test -> {
+        lockingTest(test -> {
             master.addConsumer(Consume.Response.class, (client, response) -> {
-                Assert.assertTrue(response.hasAttitude());
+                assertTrue(response.hasAttitude());
                 test.accept(true);
             });
-        });
-
-        sendConsumeRequest(10, Consume.Request.Type.ATTITUDE);
-        Assert.assertTrue(future.get(100, TimeUnit.MILLISECONDS));
+            sendConsumeRequest(10, Consume.Request.Type.ATTITUDE);
+        }).assertTrue();
     }
 
     @Test
     public void testConsumerLifecycle() throws Exception {
         start();
 
-        sendConsumeRequest(10, Consume.Request.Type.ATTITUDE);
-        Thread.sleep(20);
-        Assert.assertTrue(node.isConsumingAttitude());
-        Assert.assertTrue(node.hasRemoteConsumer());
+        lockingTest(consumer -> {
+            doAnswer(unlockRealAnswer(consumer)).when(ahrsConsumer).addRequest(any(Consume.Request.class));
+            sendConsumeRequest(10, Consume.Request.Type.ATTITUDE);
+        }).assertTrue();
 
-        sendConsumeRequest(0, Consume.Request.Type.ATTITUDE);
-        Thread.sleep(20);
-        Assert.assertTrue(!node.isConsumingAttitude());
-        Assert.assertTrue(!node.hasRemoteConsumer());
+        assertTrue(node.isConsumingAttitude());
+        assertTrue(node.hasRemoteConsumer());
+
+        lockingTest(consumer -> {
+            doAnswer(unlockRealAnswer(consumer)).when(ahrsConsumer).removeRequest(any(Consume.Request.class));
+            sendConsumeRequest(0, Consume.Request.Type.ATTITUDE);
+        }).assertTrue();
+        assertTrue(!node.isConsumingAttitude());
+        assertTrue(!node.hasRemoteConsumer());
+    }
+
+    @Override
+    protected BarometerDevice mockBarometerDevice(I2CBus bus) throws Exception {
+        BarometerDevice barometerDevice = super.mockBarometerDevice(bus);
+        doReturn(0L).when(barometerDevice).readPressure();
+        doReturn(0L).when(barometerDevice).readTemperature();
+        return barometerDevice;
     }
 
     protected void sendConsumeRequest(int rate, Consume.Request.Type... types) throws Exception {

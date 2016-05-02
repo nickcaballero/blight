@@ -5,11 +5,11 @@ import com.google.common.base.Throwables;
 import com.hazelcast.core.HazelcastInstance;
 import com.hazelcast.core.ICountDownLatch;
 import com.hazelcast.core.ILock;
+import com.idklabs.blight.shared.proto.Script;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.script.ScriptEngine;
-import javax.script.ScriptEngineManager;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
@@ -24,16 +24,16 @@ class ScriptRunner implements Runnable {
     private static final Logger LOGGER = LoggerFactory.getLogger(ScriptRunner.class);
     private static final int SYNCHRONIZATION_MARGIN = 10;
 
-    private final ScriptEngineManager engineManager;
-    private final HazelcastInstance hazelcastClient;
+    private final ScriptController controller;
+    private final ScriptConsole console;
     private final String script;
     private String latchId;
     private ScheduledExecutorService executorService;
 
-    ScriptRunner(ScriptEngineManager engineManager, HazelcastInstance hazelcastClient, String script) {
-        this.engineManager = engineManager;
-        this.hazelcastClient = hazelcastClient;
+    ScriptRunner(ScriptController controller, String script, ScriptConsole console) {
+        this.controller = controller;
         this.script = script;
+        this.console = console;
     }
 
     @Override
@@ -41,24 +41,20 @@ class ScriptRunner implements Runnable {
         Preconditions.checkNotNull(latchId);
 
         executorService = Executors.newScheduledThreadPool(2);
-        ScriptEngine engine = engineManager.getEngineByName("nashorn");
+        ScriptEngine engine = controller.getEngineManager().getEngineByName("nashorn");
+        HazelcastInstance hazelcastInstance = controller.getHazelcastProvider().getHazelcastInstance();
 
-        engine.put("setTimeout", (AsyncHandler) (fn, delay) -> {
-            ScheduledFuture<?> future = executorService.schedule(fn, delay.longValue(), TimeUnit.MILLISECONDS);
-            return () -> future.cancel(true);
-        });
-        engine.put("setInterval", (AsyncHandler) (fn, delay) -> {
-            ScheduledFuture<?> future = executorService.scheduleWithFixedDelay(fn, delay.longValue(), delay.longValue(), TimeUnit.MILLISECONDS);
-            return () -> future.cancel(true);
-        });
+        engine.put("console", console);
+        engine.put("setTimeout", (AsyncHandler) this::setTimeout);
+        engine.put("setInterval", (AsyncHandler) this::setInterval);
         engine.put("clearTimeout", (Consumer<Runnable>) Runnable::run);
         engine.put("clearInterval", (Consumer<Runnable>) Runnable::run);
         engine.put("synchronize", (Consumer<Number>) (delay) -> {
 
             // Update the count of threads to synchronize
             String syncLock = "syncLock-" + latchId;
-            ILock lock = hazelcastClient.getLock(syncLock);
-            ICountDownLatch latch = hazelcastClient.getCountDownLatch(latchId);
+            ILock lock = hazelcastInstance.getLock(syncLock);
+            ICountDownLatch latch = hazelcastInstance.getCountDownLatch(latchId);
 
             lock.lock();
             try {
@@ -91,13 +87,23 @@ class ScriptRunner implements Runnable {
         });
 
         try {
-            ICountDownLatch latch = hazelcastClient.getCountDownLatch(latchId);
+            ICountDownLatch latch = hazelcastInstance.getCountDownLatch(latchId);
             latch.await(30, TimeUnit.SECONDS);
             engine.eval(script);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
             shutdown();
         }
+    }
+
+    private Runnable setInterval(Runnable fn, Number delay) {
+        ScheduledFuture<?> future = executorService.scheduleWithFixedDelay(fn, delay.longValue(), delay.longValue(), TimeUnit.MILLISECONDS);
+        return () -> future.cancel(true);
+    }
+
+    private Runnable setTimeout(Runnable fn, Number delay) {
+        ScheduledFuture<?> future = executorService.schedule(fn, delay.longValue(), TimeUnit.MILLISECONDS);
+        return () -> future.cancel(true);
     }
 
     private void sleep(long millis) {
@@ -114,6 +120,10 @@ class ScriptRunner implements Runnable {
 
     public void setLatchId(String latchId) {
         this.latchId = latchId;
+    }
+
+    public void setLogLevel(Script.ScriptLogLevel.Level level) {
+        console.level(level);
     }
 
     @FunctionalInterface

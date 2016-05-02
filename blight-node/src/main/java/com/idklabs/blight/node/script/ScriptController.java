@@ -1,6 +1,7 @@
 package com.idklabs.blight.node.script;
 
 import com.google.common.base.Preconditions;
+import com.idklabs.blight.node.client.Client;
 import com.idklabs.blight.node.client.HazelcastProvider;
 import com.idklabs.blight.shared.proto.Script;
 import com.idklabs.blight.shared.proto.Script.ScriptState;
@@ -16,18 +17,33 @@ import javax.script.ScriptEngineManager;
 public class ScriptController {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ScriptController.class);
+    private static final String NODE_API_NAME = "node";
 
     private final ScriptEngineManager engineManager;
     private final HazelcastProvider hazelcastProvider;
-    private final ScriptApi api;
+    private final Client client;
+    private final NodeScriptApi api;
     private ScriptRunner runner;
     private Thread thread;
 
-    public ScriptController(ScriptApi api, HazelcastProvider hazelcastProvider) {
+    public ScriptController(NodeScriptApi api, HazelcastProvider hazelcastProvider, Client client) {
         this.hazelcastProvider = hazelcastProvider;
-        this.engineManager = new ScriptEngineManager();
+        this.client = client;
         this.api = api;
-        engineManager.put("box", this.api);
+        this.engineManager = new ScriptEngineManager();
+        engineManager.put(NODE_API_NAME, this.api);
+    }
+
+    public ScriptEngineManager getEngineManager() {
+        return engineManager;
+    }
+
+    public HazelcastProvider getHazelcastProvider() {
+        return hazelcastProvider;
+    }
+
+    public Client getClient() {
+        return client;
     }
 
     public void executeScript(Script.ScriptExec exec) {
@@ -37,8 +53,12 @@ public class ScriptController {
         if (runner != null) {
             runner.shutdown();
         }
-        runner = new ScriptRunner(engineManager, hazelcastProvider.getHazelcastInstance(), exec.getScript());
+        runner = buildRunner(exec);
         updateState(ScriptState.newBuilder().setState(State.RUN).setLatch(exec.getLatch()).build());
+    }
+
+    protected ScriptRunner buildRunner(Script.ScriptExec exec) {
+        return new ScriptRunner(this, exec.getScript(), new ScriptConsole(client));
     }
 
     private void stopCurrentThread() {
@@ -67,8 +87,10 @@ public class ScriptController {
         }
     }
 
-    public void updateLog(Script.ScriptLog scriptLog) {
-
+    public void updateLog(Script.ScriptLogLevel level) {
+        if (runner != null) {
+            runner.setLogLevel(level.getLevel());
+        }
     }
 
 }

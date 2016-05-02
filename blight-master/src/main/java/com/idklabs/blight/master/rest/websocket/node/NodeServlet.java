@@ -1,7 +1,8 @@
 package com.idklabs.blight.master.rest.websocket.node;
 
-import java.util.Map;
-
+import com.google.common.collect.Maps;
+import com.idklabs.blight.master.Master;
+import com.idklabs.blight.master.model.Node;
 import io.dropwizard.setup.Environment;
 import org.eclipse.jetty.websocket.servlet.ServletUpgradeRequest;
 import org.eclipse.jetty.websocket.servlet.ServletUpgradeResponse;
@@ -10,12 +11,11 @@ import org.eclipse.jetty.websocket.servlet.WebSocketServlet;
 import org.eclipse.jetty.websocket.servlet.WebSocketServletFactory;
 import org.glassfish.jersey.uri.UriTemplate;
 
-import com.google.common.collect.Maps;
-import com.idklabs.blight.master.Master;
-import com.idklabs.blight.master.model.Node;
+import java.util.Map;
+import java.util.Optional;
 
 /**
- * Created by nick.caballero on 8/22/15.
+ * @author nick.caballero
  */
 public class NodeServlet extends WebSocketServlet implements WebSocketCreator {
 
@@ -47,9 +47,9 @@ public class NodeServlet extends WebSocketServlet implements WebSocketCreator {
     }
 
     private Object createSocketByNodeId(String id) {
-        Node node = master.getNodeById(id);
-        if (node != null) {
-            return new NodeEndpoint(master, environment.getObjectMapper(), node);
+        Optional<Node> node = master.getNodeById(id);
+        if (node.isPresent()) {
+            return new NodeEndpoint(master, environment.getObjectMapper(), node.get());
         } else {
             throw new IllegalArgumentException("Node not found: " + id);
         }

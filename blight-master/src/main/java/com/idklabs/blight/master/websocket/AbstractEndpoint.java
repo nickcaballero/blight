@@ -23,7 +23,7 @@ import static org.reflections.ReflectionUtils.getMethods;
 import static org.reflections.ReflectionUtils.withAnnotation;
 
 /**
- * Created by nick.caballero on 8/22/15.
+ * @author nick.caballero
  */
 public class AbstractEndpoint {
 
@@ -103,7 +103,7 @@ public class AbstractEndpoint {
     @Documented
     @Retention(RetentionPolicy.RUNTIME)
     @Target(value = {ElementType.METHOD})
-    public @interface Handler {
+    protected @interface Handler {
         String value();
     }
 }

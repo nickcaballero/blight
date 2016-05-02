@@ -1,6 +1,6 @@
 package com.idklabs.blight.shared.consume;
 
-import org.junit.Assert;
+import com.idklabs.blight.shared.proto.Consume;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Spy;
@@ -15,12 +15,12 @@ import static org.junit.Assert.assertEquals;
 public class ConsumeRequestHandlerTest {
 
     @Spy
-    private ConsumeRequestHandler<ConsumeRequest> requestHandler;
+    private AbstractCoalescingConsumer requestHandler;
 
     @Test
     public void testGetLowestRequestRate() throws Exception {
-        ConsumeRequest highRequest = new ConsumeRequest(2);
-        ConsumeRequest lowRequest = new ConsumeRequest(1);
+        Consume.Request highRequest = Consume.Request.newBuilder().setRate(2).build();
+        Consume.Request lowRequest = Consume.Request.newBuilder().setRate(1).build();
 
         requestHandler.addRequest(highRequest);
         requestHandler.addRequest(lowRequest);

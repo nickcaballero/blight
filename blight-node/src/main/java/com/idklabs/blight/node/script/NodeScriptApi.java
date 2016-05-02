@@ -11,19 +11,19 @@ import java.util.function.Consumer;
 /**
  * @author nick.caballero
  */
-public class ScriptApi {
+public class NodeScriptApi {
 
     private final AhrsConsumer ahrsConsumer;
     private final LedController ledController;
     private Thread gyroConsumerThread;
     private DelegatingConsumer scriptConsumer;
 
-    public ScriptApi(AhrsConsumer ahrsConsumer, LedController ledController) {
+    public NodeScriptApi(AhrsConsumer ahrsConsumer, LedController ledController) {
         this.ahrsConsumer = ahrsConsumer;
         this.ledController = ledController;
     }
 
-    public Runnable listen(int rate, Consumer<Consume.Response> consumer) {
+    public Runnable listen(Consumer<Consume.Response> consumer, int rate) {
         DelegatingConsumer scriptConsumer = createConsumer();
 
         Consume.Request request = Consume.Request.newBuilder().addTypes(Consume.Request.Type.ATTITUDE).setRate(rate).build();

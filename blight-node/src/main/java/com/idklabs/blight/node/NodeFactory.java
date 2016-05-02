@@ -1,7 +1,5 @@
 package com.idklabs.blight.node;
 
-import com.hazelcast.client.HazelcastClient;
-import com.hazelcast.core.HazelcastInstance;
 import com.idklabs.blight.node.client.Client;
 import com.idklabs.blight.node.client.HazelcastProvider;
 import com.idklabs.blight.node.gyro.AhrsConsumer;
@@ -11,14 +9,14 @@ import com.idklabs.blight.node.i2c.BarometerDevice;
 import com.idklabs.blight.node.i2c.axis.AccelerometerDevice;
 import com.idklabs.blight.node.i2c.axis.GyroDevice;
 import com.idklabs.blight.node.i2c.axis.MagnetometerDevice;
-import com.idklabs.blight.node.script.ScriptApi;
+import com.idklabs.blight.node.script.NodeScriptApi;
 import com.idklabs.blight.node.script.ScriptController;
 import com.pi4j.io.i2c.I2CBus;
 
 import java.io.IOException;
 
 /**
- * Created by nick.caballero on 8/21/15.
+ * @author nick.caballero
  */
 public class NodeFactory {
 
@@ -35,9 +33,9 @@ public class NodeFactory {
         LedController ledController = getLedController();
         DeviceController deviceController = getAttitudeController();
         AhrsConsumer ahrsConsumer = getAhrsConsumer(deviceController);
-        ScriptApi api = getScriptApi(ahrsConsumer, ledController);
+        NodeScriptApi api = getScriptApi(ahrsConsumer, ledController);
         HazelcastProvider hazelcastProvider = getHazelcastProvider(client);
-        ScriptController scriptController = getScriptController(api, hazelcastProvider);
+        ScriptController scriptController = getScriptController(api, hazelcastProvider, client);
         return new Node(client, ledController, deviceController, scriptController, ahrsConsumer, new RemoteConsumer(ahrsConsumer, client));
     }
 
@@ -45,16 +43,16 @@ public class NodeFactory {
         return new HazelcastProvider(client);
     }
 
-    protected ScriptApi getScriptApi(AhrsConsumer ahrsConsumer, LedController ledController) {
-        return new ScriptApi(ahrsConsumer, ledController);
+    protected NodeScriptApi getScriptApi(AhrsConsumer ahrsConsumer, LedController ledController) {
+        return new NodeScriptApi(ahrsConsumer, ledController);
     }
 
     protected AhrsConsumer getAhrsConsumer(DeviceController deviceController) {
         return new AhrsConsumer(deviceController, configuration);
     }
 
-    protected ScriptController getScriptController(ScriptApi api, HazelcastProvider hazelcastProvider) {
-        return new ScriptController(api, hazelcastProvider);
+    protected ScriptController getScriptController(NodeScriptApi api, HazelcastProvider hazelcastProvider, Client client) {
+        return new ScriptController(api, hazelcastProvider, client);
     }
 
     protected LedController getLedController() {

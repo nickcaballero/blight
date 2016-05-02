@@ -1,12 +1,10 @@
 package com.idklabs.blight.integration;
 
 import com.google.common.collect.Iterables;
-import com.google.common.util.concurrent.AbstractFuture;
 import com.idklabs.blight.master.Master;
 import com.idklabs.blight.master.model.Node;
 import com.idklabs.blight.node.AbstractNodeTest;
 import com.idklabs.blight.node.client.Client;
-import com.idklabs.blight.shared.TestUtil;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
@@ -16,15 +14,9 @@ import org.mockito.Mockito;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.Consumer;
 
 /**
- * Created by nick.caballero on 8/24/15.
+ * @author nick.caballero
  */
 @Ignore
 public class AbstractIntegrationTest extends AbstractNodeTest {

@@ -1,18 +1,17 @@
 package com.idklabs.blight.node;
 
-import java.util.Collections;
-import java.util.Map;
-
+import com.idklabs.blight.shared.proto.Led.Color;
+import com.pi4j.wiringpi.SoftPwm;
 import org.junit.Assert;
 import org.junit.Test;
 import org.mockito.Mockito;
 import org.powermock.api.mockito.PowerMockito;
 
-import com.idklabs.blight.shared.proto.Led.Color;
-import com.pi4j.wiringpi.SoftPwm;
+import java.util.Collections;
+import java.util.Map;
 
 /**
- * Created by nick.caballero on 8/20/15.
+ * @author nick.caballero
  */
 public class LedControllerTest extends AbstractNodeTest {
 

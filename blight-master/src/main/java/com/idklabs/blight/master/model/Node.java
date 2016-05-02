@@ -4,12 +4,11 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.idklabs.blight.master.consume.NodeConsumeController;
 
-import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.util.UUID;
 
 /**
- * Created by nick.caballero on 8/21/15.
+ * @author nick.caballero
  */
 public class Node {
 

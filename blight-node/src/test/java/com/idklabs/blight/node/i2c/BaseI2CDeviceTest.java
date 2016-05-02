@@ -14,7 +14,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 
 /**
- * Created by nick.caballero on 8/27/15.
+ * @author nick.caballero
  */
 @RunWith(MockitoJUnitRunner.class)
 public class BaseI2CDeviceTest {

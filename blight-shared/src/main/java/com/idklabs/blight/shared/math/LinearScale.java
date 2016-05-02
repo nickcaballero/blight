@@ -1,7 +1,7 @@
 package com.idklabs.blight.shared.math;
 
 /**
- * Created by nick.caballero on 8/26/15.
+ * @author nick.caballero
  */
 public class LinearScale {
     private double domainMin;

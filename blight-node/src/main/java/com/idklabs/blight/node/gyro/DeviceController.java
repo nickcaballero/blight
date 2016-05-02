@@ -8,7 +8,7 @@ import com.idklabs.blight.node.i2c.axis.MagnetometerDevice;
 import java.io.IOException;
 
 /**
- * Created by nick.caballero on 8/21/15.
+ * @author nick.caballero
  */
 public class DeviceController {
 

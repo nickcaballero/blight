@@ -11,7 +11,7 @@ import org.reflections.Reflections;
 import java.util.Set;
 
 /**
- * Created by nick.caballero on 8/22/15.
+ * @author nick.caballero
  */
 public class PipelineUtil {
     public static final Set<Class<? extends GeneratedMessage>> MESSAGE_TYPES;

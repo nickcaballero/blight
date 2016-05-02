@@ -1,22 +1,20 @@
 package com.idklabs.blight.master;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.idklabs.blight.shared.DefaultConfiguration;
+import io.dropwizard.Configuration;
+import org.hibernate.validator.constraints.NotEmpty;
+
+import javax.validation.constraints.Min;
+import javax.validation.constraints.NotNull;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.UnknownHostException;
 
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotNull;
-
-import com.idklabs.blight.shared.DefaultConfiguration;
-import org.hibernate.validator.constraints.NotEmpty;
-
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import io.dropwizard.Configuration;
-
 
 /**
- * Created by nick.caballero on 8/21/15.
+ * @author nick.caballero
  */
 public class MasterConfiguration extends Configuration {
 

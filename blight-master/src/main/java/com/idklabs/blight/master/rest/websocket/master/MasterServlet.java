@@ -9,7 +9,7 @@ import org.eclipse.jetty.websocket.servlet.WebSocketServlet;
 import org.eclipse.jetty.websocket.servlet.WebSocketServletFactory;
 
 /**
- * Created by nick.caballero on 8/22/15.
+ * @author nick.caballero
  */
 public class MasterServlet extends WebSocketServlet implements WebSocketCreator {
 

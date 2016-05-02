@@ -1,14 +1,12 @@
 package com.idklabs.blight.integration;
 
 import com.idklabs.blight.node.LedController;
+import com.idklabs.blight.shared.proto.Led;
 import org.junit.Test;
 import org.mockito.Mockito;
 
-import com.idklabs.blight.node.NodeRunner;
-import com.idklabs.blight.shared.proto.Led;
-
 /**
- * Created by nick.caballero on 8/24/15.
+ * @author nick.caballero
  */
 public class LedChangeTest extends AbstractIntegrationTest {
     @Test

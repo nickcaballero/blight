@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Created by nick.caballero on 8/20/15.
+ * @author nick.caballero
  */
 public class NettyServer {
 

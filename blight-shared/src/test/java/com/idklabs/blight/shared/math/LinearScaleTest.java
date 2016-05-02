@@ -1,11 +1,11 @@
 package com.idklabs.blight.shared.math;
 
-import static org.junit.Assert.assertEquals;
-
 import org.junit.Test;
 
+import static org.junit.Assert.assertEquals;
+
 /**
- * Created by nick.caballero on 8/27/15.
+ * @author nick.caballero
  */
 public class LinearScaleTest {
     @Test

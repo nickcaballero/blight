@@ -31,7 +31,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Created by nick.caballero on 8/20/15.
+ * @author nick.caballero
  */
 public class ProtocolBufferChannelHandlerFactory {
 

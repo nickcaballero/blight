@@ -3,7 +3,7 @@ package com.idklabs.blight.integration;
 import org.junit.Test;
 
 /**
- * Created by nick.caballero on 8/21/15.
+ * @author nick.caballero
  */
 public class BasicConnectionTest extends AbstractIntegrationTest {
 

@@ -4,7 +4,7 @@ import com.idklabs.blight.master.model.Node;
 import com.idklabs.blight.shared.proto.Consume;
 
 /**
- * Created by nick.caballero on 8/22/15.
+ * @author nick.caballero
  */
 public class NodeConsumeResponse {
 

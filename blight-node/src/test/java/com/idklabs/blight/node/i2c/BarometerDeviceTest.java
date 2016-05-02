@@ -1,18 +1,16 @@
 package com.idklabs.blight.node.i2c;
 
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.spy;
-
-import com.idklabs.blight.node.i2c.BarometerDevice;
-import org.junit.Assert;
-import org.junit.Test;
-
 import com.google.common.collect.Range;
 import com.idklabs.blight.node.AbstractNodeTest;
 import com.pi4j.io.i2c.I2CBus;
+import org.junit.Assert;
+import org.junit.Test;
+
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.spy;
 
 /**
- * Created by nick.caballero on 8/27/15.
+ * @author nick.caballero
  */
 public class BarometerDeviceTest extends AbstractNodeTest {
 

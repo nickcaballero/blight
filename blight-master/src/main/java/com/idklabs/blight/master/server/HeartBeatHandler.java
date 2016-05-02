@@ -1,5 +1,8 @@
 package com.idklabs.blight.master.server;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.InetAddress;
@@ -7,11 +10,8 @@ import java.net.InetSocketAddress;
 import java.net.MulticastSocket;
 import java.net.SocketAddress;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 /**
- * Created by nick.caballero on 8/20/15.
+ * @author nick.caballero
  */
 public class HeartBeatHandler implements Runnable {
 

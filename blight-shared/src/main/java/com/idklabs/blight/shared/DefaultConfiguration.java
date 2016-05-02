@@ -4,7 +4,7 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 
 /**
- * Created by nick.caballero on 8/20/15.
+ * @author nick.caballero
  */
 public class DefaultConfiguration {
 

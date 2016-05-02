@@ -1,14 +1,14 @@
 package com.idklabs.blight.node;
 
-import java.util.Map;
-
 import com.google.common.collect.Maps;
 import com.idklabs.blight.shared.proto.Led.Color;
 import com.pi4j.wiringpi.SoftPwm;
 
+import java.util.Map;
+
 
 /**
- * Created by nick.caballero on 8/20/15.
+ * @author nick.caballero
  */
 public class LedController {
 

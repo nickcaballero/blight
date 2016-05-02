@@ -5,7 +5,7 @@ import com.idklabs.blight.node.ahrs.Ahrs;
 import com.idklabs.blight.node.gyro.Axis;
 
 /**
- * Created by nick.caballero on 8/21/15.
+ * @author nick.caballero
  */
 public class NodeConfiguration {
 

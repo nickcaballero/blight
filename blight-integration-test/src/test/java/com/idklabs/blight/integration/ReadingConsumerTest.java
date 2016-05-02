@@ -1,17 +1,16 @@
 package com.idklabs.blight.integration;
 
+import com.idklabs.blight.shared.TestUtil;
+import com.idklabs.blight.shared.proto.Consume;
+import org.junit.Assert;
+import org.junit.Test;
+
 import java.util.Arrays;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
-import com.idklabs.blight.shared.TestUtil;
-import org.junit.Assert;
-import org.junit.Test;
-
-import com.idklabs.blight.shared.proto.Consume;
-
 /**
- * Created by nick.caballero on 8/24/15.
+ * @author nick.caballero
  */
 public class ReadingConsumerTest extends AbstractIntegrationTest {
 

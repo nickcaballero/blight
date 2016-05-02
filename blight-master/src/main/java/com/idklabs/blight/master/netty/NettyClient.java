@@ -5,7 +5,7 @@ import com.idklabs.blight.shared.netty.MessageHandler;
 import io.netty.channel.ChannelHandlerContext;
 
 /**
- * Created by nick.caballero on 8/22/15.
+ * @author nick.caballero
  */
 public class NettyClient extends MessageHandler<NettyClient> implements Client<NettyClient> {
 

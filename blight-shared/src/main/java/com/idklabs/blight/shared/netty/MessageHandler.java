@@ -1,6 +1,5 @@
 package com.idklabs.blight.shared.netty;
 
-import com.google.common.base.Predicate;
 import com.google.protobuf.Message;
 import com.idklabs.blight.shared.MessageConsumer;
 import io.netty.channel.ChannelHandlerContext;
@@ -8,12 +7,12 @@ import io.netty.channel.SimpleChannelInboundHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 
 /**
- * Created by nick.caballero on 8/21/15.
+ * @author nick.caballero
  */
 public abstract class MessageHandler<P extends MessageHandler> extends SimpleChannelInboundHandler<Message> implements MessageConsumer<P> {
 

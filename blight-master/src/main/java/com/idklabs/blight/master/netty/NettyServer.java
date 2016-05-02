@@ -1,5 +1,6 @@
 package com.idklabs.blight.master.netty;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Sets;
 import com.idklabs.blight.master.Master;
 import com.idklabs.blight.shared.PipelineUtil;
@@ -33,11 +34,11 @@ public class NettyServer {
     private final InetSocketAddress socketAddress;
     private final Set<NettyClient> clients;
     private final ServerBootstrap boot;
-    private final Master master;
     private final NioEventLoopGroup acceptGroup;
     private final NioEventLoopGroup connectGroup;
 
     private final AtomicBoolean bindState;
+    private Master master;
     private ChannelFuture bindFuture;
 
     public NettyServer(InetSocketAddress socketAddress, Master master) throws Exception {
@@ -101,15 +102,16 @@ public class NettyServer {
                 }
 
                 bindFuture.channel().close().awaitUninterruptibly();
-                acceptGroup.shutdownGracefully();
-                connectGroup.shutdownGracefully();
-
-                bindFuture.channel().closeFuture().sync();
-
-                // Wait for UDT native to stop
-                Thread.sleep(TimeUnit.SECONDS.toMillis(5));
+                acceptGroup.shutdownGracefully().awaitUninterruptibly();
+                connectGroup.shutdownGracefully().awaitUninterruptibly();
+                bindFuture.channel().closeFuture().sync().awaitUninterruptibly();
             }
         }
+    }
+
+    @VisibleForTesting
+    public void setMaster(Master master) {
+        this.master = master;
     }
 
     protected void addClient(NettyClient client) {

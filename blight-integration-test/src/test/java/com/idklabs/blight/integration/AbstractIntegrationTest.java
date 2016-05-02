@@ -1,6 +1,11 @@
 package com.idklabs.blight.integration;
 
+import static com.idklabs.blight.shared.TestUtil.lockingTest;
+import static com.idklabs.blight.shared.TestUtil.unlockRealAnswer;
+import static org.mockito.Matchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 
 import com.google.common.collect.Iterables;
 import com.hazelcast.core.HazelcastInstance;
@@ -9,7 +14,6 @@ import com.idklabs.blight.master.model.Node;
 import com.idklabs.blight.node.AbstractNodeTest;
 import com.idklabs.blight.node.client.Client;
 import org.junit.After;
-import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Ignore;
 import org.mockito.Mockito;
@@ -39,7 +43,8 @@ public class AbstractIntegrationTest extends AbstractNodeTest {
         tempSocket.close();
 
         hazelcastInstance = mockHazelcastInstance();
-        master = new Master(serverAddress, hazelcastInstance);
+        master = spy(new Master(serverAddress, hazelcastInstance));
+        master.getServer().setMaster(master);
     }
 
     @After
@@ -59,9 +64,10 @@ public class AbstractIntegrationTest extends AbstractNodeTest {
 
     protected void start() throws Exception {
         startServer();
-        startClient();
-        Thread.sleep(100);
-        Assert.assertFalse(master.getNodes().isEmpty());
+        lockingTest(value -> {
+            doAnswer(unlockRealAnswer(value)).when(master).addClient(any(com.idklabs.blight.master.model.Client.class));
+            startClient();
+        }).assertTrue();
     }
 
     @Override

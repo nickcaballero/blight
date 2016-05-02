@@ -99,11 +99,12 @@ public abstract class AbstractLastHonoredConsumer implements Runnable {
         response.setRaw(builder.build());
     }
 
-    private void makeAttitudeResponse(Consume.Response.Builder response) {
+    private void makeAttitudeResponse(Consume.Response.Builder response) throws InterruptedException {
         Sensor.AttitudeReading.Builder builder = Sensor.AttitudeReading.newBuilder();
-        builder.setPitch(getAhrs().getPitch());
-        builder.setRoll(getAhrs().getRoll());
-        builder.setYaw(getAhrs().getYaw());
+        Ahrs ahrs = getAhrs();
+        builder.setPitch(ahrs.getPitch());
+        builder.setRoll(ahrs.getRoll());
+        builder.setYaw(ahrs.getYaw());
         response.setAttitude(builder.build());
     }
 
@@ -189,7 +190,12 @@ public abstract class AbstractLastHonoredConsumer implements Runnable {
         return ahrsConsumer.getController();
     }
 
-    public Ahrs getAhrs() {
+    /**
+     * @see AhrsConsumer#getAhrs()
+     * @return ahrs
+     * @throws InterruptedException
+     */
+    public Ahrs getAhrs() throws InterruptedException {
         return ahrsConsumer.getAhrs();
     }
 }

@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Constructor;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * @author nick.caballero
@@ -20,12 +21,13 @@ public class AhrsConsumer extends AbstractCoalescingConsumer implements Runnable
     private final DeviceController controller;
     private final NodeConfiguration configuration;
     private final AtomicLong consumptionRate;
-    private Ahrs ahrs;
+    private final AtomicReference<Ahrs> ahrs;
 
     public AhrsConsumer(DeviceController controller, NodeConfiguration configuration) {
         this.controller = controller;
         this.configuration = configuration;
         this.consumptionRate = new AtomicLong(0);
+        this.ahrs = new AtomicReference<>();
     }
 
     @Override
@@ -33,10 +35,10 @@ public class AhrsConsumer extends AbstractCoalescingConsumer implements Runnable
         while (!Thread.interrupted()) {
             try {
                 long rate = getSynchronizedRate();
-                initializeAhrs(rate);
+                Ahrs localAhrs = initializeAhrs(rate);
 
                 controller.readValues();
-                ahrs.update(
+                localAhrs.update(
                         controller.getGyroX(), controller.getGyroY(), controller.getGyroZ(),
                         controller.getAccX(), controller.getAccY(), controller.getAccZ(),
                         controller.getMagX(), controller.getMagY(), controller.getMagZ());
@@ -57,11 +59,16 @@ public class AhrsConsumer extends AbstractCoalescingConsumer implements Runnable
         return thread;
     }
 
-    private void initializeAhrs(long rate) {
-        if (ahrs == null || ahrs.getSamplePeriod() != rate) {
-            ahrs = createAhrs(rate);
-            ahrs.reset();
+    private Ahrs initializeAhrs(long rate) {
+        Ahrs currentAhrs = ahrs.get();
+        if (currentAhrs == null || currentAhrs.getSamplePeriod() != rate) {
+            synchronized (ahrs) {
+                currentAhrs = createAhrs(rate);
+                currentAhrs.reset();
+                ahrs.set(currentAhrs);
+            }
         }
+        return currentAhrs;
     }
 
     private Ahrs createAhrs(long rate) {
@@ -104,10 +111,27 @@ public class AhrsConsumer extends AbstractCoalescingConsumer implements Runnable
     public void stopConsuming() {
         requests.clear();
         handleRequestUpdate();
+        synchronized (ahrs) {
+            ahrs.set(null);
+        }
     }
 
-    public Ahrs getAhrs() {
-        return ahrs;
+    /**
+     * Get the current AHRS in use. Waits until it is initialized if consuming.
+     *
+     * @return ahrs
+     * @throws InterruptedException
+     */
+    public Ahrs getAhrs() throws InterruptedException {
+        synchronized (ahrs) {
+            Ahrs currentAhrs = null;
+            if (isConsuming()) {
+                while ((currentAhrs = ahrs.get()) == null) {
+                    ahrs.wait();
+                }
+            }
+            return currentAhrs;
+        }
     }
 
     public DeviceController getController() {

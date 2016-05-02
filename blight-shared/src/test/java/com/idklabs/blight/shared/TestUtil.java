@@ -42,7 +42,7 @@ public class TestUtil {
         try {
             setup.accept(result -> {
                 if (test.get() != null) {
-                    throw new IllegalStateException();
+                    return;
                 }
                 synchronized (test) {
                     test.set(result);

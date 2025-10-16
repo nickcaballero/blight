@@ -1,8 +1,75 @@
 # Blight #
 
-[![wercker status](https://app.wercker.com/status/2fa97da461a8471251f8920b771f606c/m "wercker status")](https://app.wercker.com/project/bykey/2fa97da461a8471251f8920b771f606c)
+Wireless control of custom LED lighting boxes that supports custom scripting and real-time eventing.
 
-**Remote instance running at https://stream-plumber.herokuapp.com/web/**
+### TODO
+
+- Migrate to GraalVM
+- Migrate to Gradle
+
+### Architecture
+
+Blight consists of a master process and multiple node processes, where each node corresponds to a controllable LED box.
+
+- Control of the LEDs, as well as readings from the IMU, are done over I2C using the [Pi4J](https://www.pi4j.com/) library.
+- Communication between the nodes and master is done using [Netty](https://netty.io/) and [UDT](https://en.wikipedia.org/wiki/UDP-based_Data_Transfer_Protocol).
+- The UI is built using various libraries, including [Angular](https://angular.dev/), [three.js](https://github.com/mrdoob/three.js/), and [D3.js](https://d3js.org/).
+
+#### Node (LED Box)
+The LED box consists of a RaspberryPi, battery, WiFi dongle, RGB LED strip, and a 10 DOF IMU.
+The RaspberryPi needs to be pre-configured to connect to a WiFi access point (Internet optional) with a 
+systemd service that starts `blight-node` once networking is ready.
+
+I designed a [box in Blender](./enclosure/box_enclosure.blend) to mount all the components, with guides for the LED strip. The box
+consists of two parts that can be 3D printed and then glued or screwed together.
+
+![](https://share.cleanshot.com/TQyzJtyJ+)
+
+### Master
+
+The master process runs on a machine that is connected to the same network as the WiFi access point used by the nodes.
+The nodes are discovered by the master using UDP messages that are broadcast until a connection is established.
+The UI is served by the master process and can be used to view and control the connected nodes.
+
+### Operation
+
+Through the UI, the user can submit a JavaScript control script that is sent and executed on any of the connected nodes.
+Using the API exposed to the control script, the user can subscribe to IMU telemetry and control the state of the connected LED strip.
+
+```mermaid
+flowchart TD
+    
+    bm[blight-master]
+    
+    subgraph node
+        bn[blight-node]
+        subgraph IMU
+            subgraph L3GD20H
+                gyroscope
+            end
+            subgraph L3GD20
+                accelerometer
+                magnetometer
+            end
+            subgraph BMP180
+                barometer
+            end
+        end
+        
+        bn --> IMU
+        bn --> LED
+        bn --> Battery
+        bn --> WiFi
+    end
+    
+    ac[Access Point]
+    WiFi --> ac
+    bm --> ac
+    ui[Web UI] --> bm
+    
+```
+
+### Resources
 
 Device data sheets for reference:
 
